@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Formulir Apps Script</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #f3f4f6;
+      padding: 20px;
+    }
+
+    .card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 440px;
+      padding: 28px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      color: #111827;
+      font-size: 1.4rem;
+    }
+
+    p.subtitle {
+      margin: 0 0 20px;
+      color: #6b7280;
+      font-size: 0.9rem;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      transition: border-color 0.2s;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    button:hover {
+      background-color: #1d4ed8;
+    }
+
+    button:disabled {
+      background-color: #93c5fd;
+      cursor: not-allowed;
+    }
+
+    #status {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .status-success {
+      background-color: #dcfce7;
+      color: #166534;
+    }
+
+    .status-error {
+      background-color: #fee2e2;
+      color: #991b1b;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Kirim Data</h2>
+    <p class="subtitle">Data akan dikirim langsung ke Google Apps Script.</p>
+
+    <form id="appForm">
+      <div class="form-group">
+        <label for="nama">Nama Lengkap</label>
+        <input type="text" id="nama" name="nama" required placeholder="Masukkan nama Anda" />
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required placeholder="contoh@email.com" />
+      </div>
+
+      <div class="form-group">
+        <label for="pesan">Pesan</label>
+        <textarea id="pesan" name="pesan" rows="4" required placeholder="Tulis pesan Anda di sini..."></textarea>
+      </div>
+
+      <button type="submit" id="submitBtn">Kirim Data</button>
+    </form>
+
+    <div id="status"></div>
+  </div>
+
+  <script>
+    // Ganti dengan URL Web App Google Apps Script Anda (berakhiran /exec)
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx6tbK8zoEa4EdcJMC4lNkL2NiRB3GE_lRZpz__ark53F3aba-e-GwqFGmHDccb2mX-QA/exec";
+
+    const form = document.getElementById("appForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusBox = document.getElementById("status");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      // Siapkan data dari form
+      const payload = {
+        nama: document.getElementById("nama").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        pesan: document.getElementById("pesan").value.trim()
+      };
+
+      // Ubah status tombol saat loading
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Mengirim...";
+      statusBox.style.display = "none";
+
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: {
+            // Gunakan text/plain agar terhindar dari blokir CORS preflight GAS
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+
+        const result = await response.json();
+
+        if (result.status === "success") {
+          showStatus(result.message || "Data berhasil dikirim!", "success");
+          form.reset();
+        } else {
+          showStatus(result.message || "Terjadi kesalahan di server.", "error");
+        }
+      } catch (error) {
+        console.error("Fetch error:", error);
+        showStatus("Gagal mengirim data. Pastikan URL Web App benar dan akses diatur ke 'Anyone'.", "error");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Kirim Data";
+      }
+    });
+
+    function showStatus(message, type) {
+      statusBox.textContent = message;
+      statusBox.className = type === "success" ? "status-success" : "status-error";
+      statusBox.style.display = "block";
+    }
+  </script>
+</body>
+</html>
