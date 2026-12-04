@@ -1,201 +1,1042 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Formulir Apps Script</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rekrutmen Pengurus - PPIDK TIMTENGKA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            burgundy: {
+              50: '#fdf2f4',
+              100: '#fce4e8',
+              200: '#f8ccd5',
+              300: '#f0a3b3',
+              500: '#9f1d35',
+              600: '#800020',
+              700: '#66001a',
+              800: '#4d0013',
+              900: '#33000d'
+            }
+          }
+        }
+      }
+    }
+  </script>
   <style>
-    * {
-      box-sizing: border-box;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .loader {
+      border: 3px solid rgba(255,255,255,0.3);
+      border-top: 3px solid #ffffff;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      animation: spin 0.8s linear infinite;
     }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background-color: #f3f4f6;
-      padding: 20px;
-    }
-
-    .card {
-      background: #ffffff;
-      width: 100%;
-      max-width: 440px;
-      padding: 28px;
-      border-radius: 12px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    }
-
-    h2 {
-      margin: 0 0 8px;
-      color: #111827;
-      font-size: 1.4rem;
-    }
-
-    p.subtitle {
-      margin: 0 0 20px;
-      color: #6b7280;
-      font-size: 0.9rem;
-    }
-
-    .form-group {
-      margin-bottom: 16px;
-    }
-
-    label {
-      display: block;
-      margin-bottom: 6px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: #374151;
-    }
-
-    input,
-    textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      transition: border-color 0.2s;
-    }
-
-    input:focus,
-    textarea:focus {
-      outline: none;
-      border-color: #2563eb;
-    }
-
-    button {
-      width: 100%;
-      padding: 12px;
-      background-color: #2563eb;
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color 0.2s;
-    }
-
-    button:hover {
-      background-color: #1d4ed8;
-    }
-
-    button:disabled {
-      background-color: #93c5fd;
-      cursor: not-allowed;
-    }
-
-    #status {
-      margin-top: 16px;
-      padding: 12px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      display: none;
-    }
-
-    .status-success {
-      background-color: #dcfce7;
-      color: #166534;
-    }
-
-    .status-error {
-      background-color: #fee2e2;
-      color: #991b1b;
-    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
   </style>
 </head>
-<body>
-  <div class="card">
-    <h2>Kirim Data</h2>
-    <p class="subtitle">Data akan dikirim langsung ke Google Apps Script.</p>
+<body class="bg-neutral-50 text-neutral-900 min-h-screen flex flex-col">
 
-    <form id="appForm">
-      <div class="form-group">
-        <label for="nama">Nama Lengkap</label>
-        <input type="text" id="nama" name="nama" required placeholder="Masukkan nama Anda" />
+  <!-- Header: Tanpa Tombol Navigasi, Hanya Indikator Tahap (Non-Klik) -->
+  <header class="bg-black text-white shadow-lg sticky top-0 z-30 border-b-2 border-burgundy-600 select-none">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-col md:flex-row justify-between items-center gap-3">
+      <!-- Identitas Organisasi -->
+      <div class="flex items-center gap-3">
+        <!-- LOGO: Anda bisa mengganti div PT ini dengan <img src="logo.png" alt="Logo PPIDK TIMTENGKA" class="h-10 w-10 object-contain shrink-0"> jika file logo.png diupload ke repo GitHub -->
+        <div class="w-10 h-10 rounded-lg bg-burgundy-600 border border-burgundy-300/30 flex items-center justify-center font-extrabold text-base text-white shadow-sm shrink-0">PT</div>
+        <div class="flex flex-col">
+          <span class="font-extrabold text-base sm:text-lg tracking-tight leading-none text-white">PPIDK TIMTENGKA</span>
+          <span class="text-[11px] text-burgundy-200 font-medium tracking-wide mt-1">Kabinet Timtengka Progresif • 2026–2027</span>
+        </div>
       </div>
 
-      <div class="form-group">
-        <label for="email">Email</label>
-        <input type="email" id="email" name="email" required placeholder="contoh@email.com" />
+      <!-- Indikator Tahap (Bukan Tombol Navigasi / Tidak Dapat Diklik) -->
+      <div id="stepIndicatorBar" class="flex flex-wrap items-center justify-center gap-1.5 text-[11px] sm:text-xs pointer-events-none">
+        <span id="step-badge-1" class="px-2.5 py-1 rounded-full font-bold bg-burgundy-600 text-white">1. Pengenalan</span>
+        <span class="text-neutral-600">→</span>
+        <span id="step-badge-2" class="px-2.5 py-1 rounded-full font-medium bg-neutral-900 text-neutral-400 border border-neutral-800">2. Ketentuan</span>
+        <span class="text-neutral-600">→</span>
+        <span id="step-badge-3" class="px-2.5 py-1 rounded-full font-medium bg-neutral-900 text-neutral-400 border border-neutral-800">3. Timeline</span>
+        <span class="text-neutral-600">→</span>
+        <span id="step-badge-4" class="px-2.5 py-1 rounded-full font-medium bg-neutral-900 text-neutral-400 border border-neutral-800">4. Formulir</span>
       </div>
 
-      <div class="form-group">
-        <label for="pesan">Pesan</label>
-        <textarea id="pesan" name="pesan" rows="4" required placeholder="Tulis pesan Anda di sini..."></textarea>
+      <!-- Indikator Khusus saat berada di Halaman Cek Status -->
+      <div id="statusModeBadge" class="hidden pointer-events-none">
+        <span class="px-3 py-1 rounded-full text-xs font-bold bg-burgundy-600 text-white">Portal Cek Status Seleksi</span>
       </div>
+    </div>
+  </header>
 
-      <button type="submit" id="submitBtn">Kirim Data</button>
-    </form>
+  <!-- Konten Utama -->
+  <main class="max-w-4xl w-full mx-auto px-4 py-8 flex-grow">
 
-    <div id="status"></div>
-  </div>
+    <!-- ==========================================
+         HALAMAN 1: HALAMAN UTAMA (AJAKAN & PENGENALAN)
+         ========================================== -->
+    <section id="page-1" class="space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-neutral-200 overflow-hidden">
+        <!-- Banner Atas -->
+        <div class="bg-gradient-to-br from-black via-neutral-950 to-burgundy-800 text-white px-6 py-8 sm:px-10 sm:py-10 border-b-4 border-burgundy-600">
+          <span id="bannerJalurBadge" class="inline-block px-3 py-1 rounded-full bg-burgundy-600/40 border border-burgundy-300/30 text-burgundy-100 text-xs font-bold uppercase tracking-wider mb-3">
+            OPEN RECRUITMENT PENGURUS
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
+            🎉 Salam Perhimpunan! 🎉
+          </h1>
+          <p class="text-burgundy-200 font-semibold text-base sm:text-lg mt-2">
+            🌍 Hai, Pelajar Indonesia di Kawasan Timur Tengah dan Afrika! 🚀
+          </p>
+        </div>
+
+        <!-- Isi Konten Halaman Awal -->
+        <div class="p-6 sm:p-10 space-y-5 text-neutral-800 leading-relaxed text-sm sm:text-base">
+          <p>
+            Punya semangat tinggi dan jiwa kepemimpinan yang menggebu-gebu? Inilah kesempatan emasmu untuk bergabung dengan <strong>Kabinet Timtengka Progresif PPIDK TIMTENGKA 2026-2027</strong>! ✨
+          </p>
+
+          <p>
+            💥 Yuk, jadilah bagian dari organisasi pelajar terbesar se-Timur Tengah dan Afrika! Daftar sekarang 📝
+          </p>
+
+          <div class="p-4 sm:p-5 rounded-xl bg-burgundy-50 border border-burgundy-200 text-neutral-900">
+            <p>
+              Penasaran dengan peran dan tugas yang bisa kamu ambil? Tenang, semuanya sudah kita rangkum dalam booklet super keren yang bisa kamu unduh di sini:<br>
+              <a href="https://bit.ly/BukletOprecPengurusTimtengkaProgresif" target="_blank" rel="noopener noreferrer"
+                 class="inline-block mt-2 font-bold text-burgundy-700 hover:text-burgundy-800 underline break-all">
+                https://bit.ly/BukletOprecPengurusTimtengkaProgresif
+              </a> 📚
+            </p>
+          </div>
+
+          <p class="font-semibold text-black">
+            Apakah kamu juga siap untuk progresif bersama kami ? Mari kita membuat dampak bersama! 🔥
+          </p>
+
+          <div class="bg-neutral-50 p-4 sm:p-5 rounded-xl border border-neutral-200 space-y-1.5">
+            <p class="font-bold text-black">📞 Terhubung:</p>
+            <ul class="space-y-1 text-sm sm:text-base">
+              <li>- Fadhil Novel Abdullah <a href="https://wa.me/6281238426774" target="_blank" class="text-burgundy-700 font-bold hover:underline">+62-812-3842-6774</a></li>
+              <li>- M. Dani Fauzan Sajid <a href="https://wa.me/6285371833455" target="_blank" class="text-burgundy-700 font-bold hover:underline">+62 853-7183-3455</a></li>
+            </ul>
+          </div>
+
+          <hr class="border-neutral-200">
+
+          <div class="space-y-1.5 text-sm">
+            <p class="font-bold text-black">Temukan kami di:</p>
+            <p>📌 Instagram: <a href="https://instagram.com/ppidktimtengafrika" target="_blank" class="text-burgundy-700 font-semibold hover:underline">@ppidktimtengafrika</a></p>
+            <p>📌 Facebook: <span class="font-medium">PPIDK Timur Tengah dan Afrika</span></p>
+            <p>📌 YouTube: <span class="font-medium">PPIDK Timteng Afrika</span></p>
+            <p>📌 Website: <a href="https://ppidktimtengka.id" target="_blank" class="text-burgundy-700 font-semibold hover:underline">ppidktimtengka.id</a></p>
+          </div>
+
+          <p class="text-xs sm:text-sm font-bold text-burgundy-700 pt-1">
+            #KabinetTimtengkaProgresif #PPIDKTIMTENGKA26_27 #OpenRecruitment #JoinTheTeam
+          </p>
+
+          <!-- Tombol Aksi Halaman 1 -->
+          <div class="pt-4 border-t border-neutral-200 flex flex-col sm:flex-row gap-3">
+            <button onclick="goToPage(2)"
+              class="flex-1 py-3.5 px-6 bg-burgundy-600 hover:bg-burgundy-700 text-white font-bold rounded-xl shadow-md transition text-sm sm:text-base flex items-center justify-center gap-2">
+              <span>Lanjut: Persyaratan &amp; Ketentuan</span>
+              <span>→</span>
+            </button>
+            <button onclick="goToPage(5)"
+              class="py-3.5 px-6 bg-black hover:bg-neutral-800 text-white font-bold rounded-xl shadow-sm transition text-sm sm:text-base flex items-center justify-center gap-2">
+              <span>Cek Status Seleksi</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         HALAMAN 2: PERSYARATAN & KETENTUAN BKK
+         ========================================== -->
+    <section id="page-2" class="hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-neutral-200 overflow-hidden">
+        <div class="bg-black text-white px-6 py-6 sm:px-8 border-b-4 border-burgundy-600">
+          <span class="text-xs font-bold uppercase tracking-wider text-burgundy-200">Tahap 2 dari 4 • Ketentuan Pendaftaran</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold mt-1">PENGURUS BADAN KEDEPUTIAN KAWASAN (BKK)</h2>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-6 text-sm sm:text-base text-neutral-800">
+          <div class="p-5 rounded-xl bg-neutral-50 border border-neutral-200 space-y-2.5">
+            <h3 class="font-extrabold text-burgundy-700 text-base sm:text-lg">A. Persyaratan Umum</h3>
+            <ol class="list-decimal list-inside space-y-1.5 leading-relaxed">
+              <li>Warga Negara Indonesia</li>
+              <li>Pelajar Aktif di Negara Kawasan Timur Tengah dan Afrika</li>
+              <li>Anggota Aktif di PPI Negara asal</li>
+              <li>Memiliki surat rekomendasi dari PPI Negara</li>
+              <li>Memiliki komitmen, integritas, dan tanggung jawab dalam menjalankan amanah organisasi.</li>
+              <li>Bersedia berkontribusi dalam pelaksanaan program kerja dan agenda organisasi.</li>
+            </ol>
+          </div>
+
+          <div class="p-5 rounded-xl bg-burgundy-50/50 border border-burgundy-200 space-y-2.5">
+            <h3 class="font-extrabold text-burgundy-700 text-base sm:text-lg">B. Berkas Pendaftaran</h3>
+            <ol class="list-decimal list-inside space-y-1.5 leading-relaxed">
+              <li>Curriculum Vitae (CV). <span class="text-xs font-semibold text-burgundy-700">*template tersedia</span></li>
+              <li>Pas foto terbaru.</li>
+              <li>Surat rekomendasi dari PPI Negara kawasan. <span class="text-xs font-semibold text-neutral-600">(Dapat menyusul saat wawancara)</span></li>
+              <li>Pakta Integritas yang telah ditandatangani. <span class="text-xs font-semibold text-burgundy-700">*template tersedia</span></li>
+              <li>Bukti status mahasiswa aktif (Dapat berupa kartu mahasiswa atau surat keterangan aktif mahasiswa)</li>
+            </ol>
+          </div>
+
+          <div class="p-5 rounded-xl bg-neutral-50 border border-neutral-200 space-y-2.5">
+            <h3 class="font-extrabold text-black text-base sm:text-lg">C. Ketentuan Kepengurusan</h3>
+            <ol class="list-decimal list-inside space-y-1.5 leading-relaxed">
+              <li>Penempatan posisi kepengurusan disesuaikan berdasarkan kompetensi, pengalaman, minat, dan kebutuhan organisasi.</li>
+              <li>Bersedia mengikuti mekanisme koordinasi dan evaluasi kepengurusan.</li>
+            </ol>
+          </div>
+
+          <div class="pt-4 border-t border-neutral-200 flex flex-col sm:flex-row justify-between gap-3">
+            <button onclick="goToPage(1)"
+              class="px-5 py-3 rounded-xl border border-neutral-300 text-neutral-700 hover:bg-neutral-100 font-bold text-sm transition">
+              ← Kembali
+            </button>
+            <button onclick="goToPage(3)"
+              class="px-6 py-3 rounded-xl bg-burgundy-600 hover:bg-burgundy-700 text-white font-bold text-sm shadow-md transition">
+              Lanjut ke Timeline Pendaftaran →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         HALAMAN 3: TIMELINE PENDAFTARAN
+         ========================================== -->
+    <section id="page-3" class="hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-neutral-200 overflow-hidden">
+        <div class="bg-black text-white px-6 py-6 sm:px-8 border-b-4 border-burgundy-600">
+          <span class="text-xs font-bold uppercase tracking-wider text-burgundy-200">Tahap 3 dari 4 • Jadwal Seleksi</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold mt-1">Timeline Open Recruitment</h2>
+          <p class="text-xs sm:text-sm text-neutral-300 mt-1">Catat setiap tanggal penting rangkaian seleksi Pengurus PPIDK TIMTENGKA 2026–2027.</p>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-4">
+          <div class="space-y-3">
+            <div class="p-4 rounded-xl bg-neutral-50 border-l-4 border-burgundy-600 border border-neutral-200 font-semibold text-neutral-900 text-sm sm:text-base">
+              📌 4 Desember 2026 — Pembukaan Pendaftaran
+            </div>
+            <div class="p-4 rounded-xl bg-neutral-50 border-l-4 border-burgundy-600 border border-neutral-200 font-semibold text-neutral-900 text-sm sm:text-base">
+              📝 4–11 Desember 2026 — Masa Pendaftaran
+            </div>
+            <div class="p-4 rounded-xl bg-neutral-50 border-l-4 border-black border border-neutral-200 font-semibold text-neutral-900 text-sm sm:text-base">
+              🔒 11 Desember 2026 — Penutupan Pendaftaran
+            </div>
+            <div class="p-4 rounded-xl bg-neutral-50 border-l-4 border-burgundy-600 border border-neutral-200 font-semibold text-neutral-900 text-sm sm:text-base">
+              📂 12–14 Desember 2026 — Seleksi Administrasi
+            </div>
+            <div class="p-4 rounded-xl bg-neutral-50 border-l-4 border-burgundy-600 border border-neutral-200 font-semibold text-neutral-900 text-sm sm:text-base">
+              🎤 17–19 Desember 2026 — Wawancara
+            </div>
+            <div class="p-4 rounded-xl bg-burgundy-50 border-l-4 border-burgundy-700 border border-burgundy-200 font-bold text-burgundy-900 text-sm sm:text-base">
+              📢 23 Desember 2026 — Pengumuman Hasil Seleksi
+            </div>
+          </div>
+
+          <div class="pt-5 border-t border-neutral-200 flex flex-col sm:flex-row justify-between gap-3">
+            <button onclick="goToPage(2)"
+              class="px-5 py-3 rounded-xl border border-neutral-300 text-neutral-700 hover:bg-neutral-100 font-bold text-sm transition">
+              ← Kembali
+            </button>
+            <button onclick="goToPage(4)"
+              class="px-6 py-3 rounded-xl bg-burgundy-600 hover:bg-burgundy-700 text-white font-bold text-sm shadow-md transition">
+              Isi Formulir Pendaftaran →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         HALAMAN 4: FORMULIR PENDAFTARAN
+         ========================================== -->
+    <section id="page-4" class="hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-neutral-200 overflow-hidden">
+        <div class="bg-black text-white px-6 py-5 border-b-4 border-burgundy-600">
+          <span class="text-xs font-bold uppercase tracking-wider text-burgundy-200">Tahap 4 dari 4 • Pengisian Data</span>
+          <h2 class="text-xl font-bold mt-0.5">Formulir Pendaftaran Pengurus</h2>
+          <p class="text-xs text-neutral-300 mt-0.5">Lengkapi seluruh kolom bertanda (<span class="text-burgundy-300">*</span>) dengan data yang valid.</p>
+        </div>
+
+        <form id="formPendaftaran" onsubmit="handleFormSubmit(event)" class="p-6 sm:p-8 space-y-8">
+          <input type="hidden" id="jalurRekrutmenInput" value="Open Recruitment">
+
+          <!-- Bagian 1: Data Diri & Akademik -->
+          <div class="space-y-4">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-burgundy-600 border-b border-neutral-200 pb-2">1. Data Diri &amp; Akademik</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-semibold text-neutral-800 mb-1">Nama Lengkap <span class="text-burgundy-600">*</span></label>
+                <input type="text" id="nama" required placeholder="Nama lengkap sesuai identitas"
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 focus:ring-2 focus:ring-burgundy-600 focus:border-burgundy-600 outline-none text-sm">
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-neutral-800 mb-1">Jenis Kelamin <span class="text-burgundy-600">*</span></label>
+                <select id="jenisKelamin" required
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 focus:ring-2 focus:ring-burgundy-600 focus:border-burgundy-600 outline-none text-sm bg-white">
+                  <option value="">-- Pilih Jenis Kelamin --</option>
+                  <option value="Laki-laki">Laki-laki</option>
+                  <option value="Perempuan">Perempuan</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-neutral-800 mb-1">Email Aktif <span class="text-burgundy-600">*</span></label>
+                <input type="email" id="email" required placeholder="nama@email.com"
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 focus:ring-2 focus:ring-burgundy-600 focus:border-burgundy-600 outline-none text-sm">
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-neutral-800 mb-1">Nomor WhatsApp Aktif <span class="text-burgundy-600">*</span></label>
+                <input type="tel" id="whatsapp" required placeholder="Contoh: +6281234567890"
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 focus:ring-2 focus:ring-burgundy-600 focus:border-burgundy-600 outline-none text-sm">
+              </div>
+
+              <div class="md:col-span-2">
+                <label class="block text-sm font-semibold text-neutral-800 mb-1">Asal PPI Negara <span class="text-burgundy-600">*</span></label>
+                <select id="ppiNegara" required
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 focus:ring-2 focus:ring-burgundy-600 focus:border-burgundy-600 outline-none text-sm bg-white">
+                  <option value="">-- Pilih Asal PPI Negara --</option>
+                  <option value="HPMI Yordania">1. HPMI Yordania</option>
+                  <option value="KKMI Libya">2. KKMI Libya</option>
+                  <option value="IPI Iran">3. IPI Iran</option>
+                  <option value="PPI Tunisia">4. PPI Tunisia</option>
+                  <option value="PPI Yaman">5. PPI Yaman</option>
+                  <option value="PPMI Arab Saudi">6. PPMI Arab Saudi</option>
+                  <option value="PPI Maroko">7. PPI Maroko</option>
+                  <option value="PPI Afrika Selatan">8. PPI Afrika Selatan</option>
+                  <option value="PPI Kuwait">9. PPI Kuwait</option>
+                  <option value="PPI Aljazair">10. PPI Aljazair</option>
+                  <option value="PPI Lebanon">11. PPI Lebanon</option>
+                  <option value="PPI Sudan">12. PPI Sudan</option>
+                  <option value="PPI Qatar">13. PPI Qatar</option>
+                  <option value="PPI Mauritania">14. PPI Mauritania</option>
+                  <option value="PPI Suriah">15. PPI Suriah</option>
+                  <option value="PPI Uni Emirat Arab">16. PPI Uni Emirat Arab</option>
+                  <option value="PPI Kesultanan Oman">17. PPI Kesultanan Oman</option>
+                  <option value="PPMI Mesir">18. PPMI Mesir</option>
+                  <option value="PPMI Pakistan">19. PPMI Pakistan</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-neutral-800 mb-1">Asal Universitas <span class="text-burgundy-600">*</span></label>
+                <input type="text" id="universitas" required placeholder="Nama universitas saat ini"
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 focus:ring-2 focus:ring-burgundy-600 outline-none text-sm">
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-sm font-semibold text-neutral-800 mb-1">Jenjang <span class="text-burgundy-600">*</span></label>
+                  <input type="text" id="jenjang" required placeholder="S1 / S2 / S3"
+                    class="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 focus:ring-2 focus:ring-burgundy-600 outline-none text-sm">
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold text-neutral-800 mb-1">Jurusan <span class="text-burgundy-600">*</span></label>
+                  <input type="text" id="jurusan" required placeholder="Nama jurusan"
+                    class="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 focus:ring-2 focus:ring-burgundy-600 outline-none text-sm">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bagian 2: Pilihan Divisi (2 Wajib + 1 Opsional) -->
+          <div class="space-y-4">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-burgundy-600 border-b border-neutral-200 pb-2">2. Pilihan Divisi / Bidang (Pilihan 1 &amp; 2 Wajib, Pilihan 3 Opsional)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+              <!-- Pilihan 1 -->
+              <div class="space-y-2 p-4 rounded-xl bg-neutral-50 border border-neutral-200">
+                <label class="block text-sm font-bold text-black">Pilihan Divisi 1 <span class="text-burgundy-600">*</span></label>
+                <select id="divisi1" required onchange="handleDivisiChange(1)"
+                  class="w-full px-3 py-2 rounded-lg border border-neutral-300 focus:ring-2 focus:ring-burgundy-600 outline-none text-xs sm:text-sm bg-white">
+                  <option value="">-- Pilih Divisi 1 --</option>
+                  <option value="Sekretaris Bidang">1. Sekretaris Bidang</option>
+                  <option value="Bidang Pendidikan, Kajian, Literasi">2. Bidang Pendidikan, Kajian, Literasi</option>
+                  <option value="Bidang Advokasi Kebangsaan">3. Bidang Advokasi Kebangsaan</option>
+                  <option value="Bidang Gerakan Sosial Kemanusiaan">4. Bidang Gerakan Sosial Kemanusiaan</option>
+                  <option value="Bidang Diplomasi dan Kelembagaan">5. Bidang Diplomasi dan Kelembagaan</option>
+                  <option value="Bidang Bisnis dan Kemitraan Strategis">6. Bidang Bisnis dan Kemitraan Strategis</option>
+                  <option value="Bidang Media Kreatif">7. Bidang Media Kreatif</option>
+                  <option value="Bidang Jurnalistik">8. Bidang Jurnalistik</option>
+                  <option value="Bidang Manajemen Media dan Konten">9. Bidang Manajemen Media dan Konten</option>
+                  <option value="Bidang Kaderisasi">10. Bidang Kaderisasi</option>
+                  <option value="Bidang Pengembangan Kompetensi dan Karir">11. Bidang Pengembangan Kompetensi dan Karir</option>
+                  <option value="Bidang Event dan Komunitas">12. Bidang Event dan Komunitas</option>
+                  <option value="Data dan Informasi">13. Data dan Informasi</option>
+                </select>
+                <div id="subSekbid1Box" class="hidden pt-1">
+                  <label class="block text-xs font-bold text-burgundy-700 mb-1">Pilih Bidang Sekbid 1 <span class="text-burgundy-600">*</span></label>
+                  <select id="subSekbid1" class="w-full px-2.5 py-2 rounded-lg border border-burgundy-300 text-xs bg-white">
+                    <option value="">-- Pilih Bidang --</option>
+                    <option value="Bidang Pendidikan, Kajian, Literasi">Bidang Pendidikan, Kajian, Literasi</option>
+                    <option value="Bidang Advokasi Kebangsaan">Bidang Advokasi Kebangsaan</option>
+                    <option value="Bidang Gerakan Sosial Kemanusiaan">Bidang Gerakan Sosial Kemanusiaan</option>
+                    <option value="Bidang Diplomasi dan Kelembagaan">Bidang Diplomasi dan Kelembagaan</option>
+                    <option value="Bidang Bisnis dan Kemitraan Strategis">Bidang Bisnis dan Kemitraan Strategis</option>
+                    <option value="Bidang Media Kreatif">Bidang Media Kreatif</option>
+                    <option value="Bidang Jurnalistik">Bidang Jurnalistik</option>
+                    <option value="Bidang Manajemen Media dan Konten">Bidang Manajemen Media dan Konten</option>
+                    <option value="Bidang Kaderisasi">Bidang Kaderisasi</option>
+                    <option value="Bidang Pengembangan Kompetensi dan Karir">Bidang Pengembangan Kompetensi dan Karir</option>
+                    <option value="Bidang Event dan Komunitas">Bidang Event dan Komunitas</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Pilihan 2 -->
+              <div class="space-y-2 p-4 rounded-xl bg-neutral-50 border border-neutral-200">
+                <label class="block text-sm font-bold text-black">Pilihan Divisi 2 <span class="text-burgundy-600">*</span></label>
+                <select id="divisi2" required onchange="handleDivisiChange(2)"
+                  class="w-full px-3 py-2 rounded-lg border border-neutral-300 focus:ring-2 focus:ring-burgundy-600 outline-none text-xs sm:text-sm bg-white">
+                  <option value="">-- Pilih Divisi 2 --</option>
+                  <option value="Sekretaris Bidang">1. Sekretaris Bidang</option>
+                  <option value="Bidang Pendidikan, Kajian, Literasi">2. Bidang Pendidikan, Kajian, Literasi</option>
+                  <option value="Bidang Advokasi Kebangsaan">3. Bidang Advokasi Kebangsaan</option>
+                  <option value="Bidang Gerakan Sosial Kemanusiaan">4. Bidang Gerakan Sosial Kemanusiaan</option>
+                  <option value="Bidang Diplomasi dan Kelembagaan">5. Bidang Diplomasi dan Kelembagaan</option>
+                  <option value="Bidang Bisnis dan Kemitraan Strategis">6. Bidang Bisnis dan Kemitraan Strategis</option>
+                  <option value="Bidang Media Kreatif">7. Bidang Media Kreatif</option>
+                  <option value="Bidang Jurnalistik">8. Bidang Jurnalistik</option>
+                  <option value="Bidang Manajemen Media dan Konten">9. Bidang Manajemen Media dan Konten</option>
+                  <option value="Bidang Kaderisasi">10. Bidang Kaderisasi</option>
+                  <option value="Bidang Pengembangan Kompetensi dan Karir">11. Bidang Pengembangan Kompetensi dan Karir</option>
+                  <option value="Bidang Event dan Komunitas">12. Bidang Event dan Komunitas</option>
+                  <option value="Data dan Informasi">13. Data dan Informasi</option>
+                </select>
+                <div id="subSekbid2Box" class="hidden pt-1">
+                  <label class="block text-xs font-bold text-burgundy-700 mb-1">Pilih Bidang Sekbid 2 <span class="text-burgundy-600">*</span></label>
+                  <select id="subSekbid2" class="w-full px-2.5 py-2 rounded-lg border border-burgundy-300 text-xs bg-white">
+                    <option value="">-- Pilih Bidang --</option>
+                    <option value="Bidang Pendidikan, Kajian, Literasi">Bidang Pendidikan, Kajian, Literasi</option>
+                    <option value="Bidang Advokasi Kebangsaan">Bidang Advokasi Kebangsaan</option>
+                    <option value="Bidang Gerakan Sosial Kemanusiaan">Bidang Gerakan Sosial Kemanusiaan</option>
+                    <option value="Bidang Diplomasi dan Kelembagaan">Bidang Diplomasi dan Kelembagaan</option>
+                    <option value="Bidang Bisnis dan Kemitraan Strategis">Bidang Bisnis dan Kemitraan Strategis</option>
+                    <option value="Bidang Media Kreatif">Bidang Media Kreatif</option>
+                    <option value="Bidang Jurnalistik">Bidang Jurnalistik</option>
+                    <option value="Bidang Manajemen Media dan Konten">Bidang Manajemen Media dan Konten</option>
+                    <option value="Bidang Kaderisasi">Bidang Kaderisasi</option>
+                    <option value="Bidang Pengembangan Kompetensi dan Karir">Bidang Pengembangan Kompetensi dan Karir</option>
+                    <option value="Bidang Event dan Komunitas">Bidang Event dan Komunitas</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Pilihan 3 (Opsional) -->
+              <div class="space-y-2 p-4 rounded-xl bg-neutral-50 border border-neutral-200">
+                <label class="block text-sm font-bold text-black">Pilihan Divisi 3 <span class="text-xs font-normal text-neutral-500">(Opsional)</span></label>
+                <select id="divisi3" onchange="handleDivisiChange(3)"
+                  class="w-full px-3 py-2 rounded-lg border border-neutral-300 focus:ring-2 focus:ring-burgundy-600 outline-none text-xs sm:text-sm bg-white">
+                  <option value="">-- Opsional / Tidak Memilih --</option>
+                  <option value="Sekretaris Bidang">1. Sekretaris Bidang</option>
+                  <option value="Bidang Pendidikan, Kajian, Literasi">2. Bidang Pendidikan, Kajian, Literasi</option>
+                  <option value="Bidang Advokasi Kebangsaan">3. Bidang Advokasi Kebangsaan</option>
+                  <option value="Bidang Gerakan Sosial Kemanusiaan">4. Bidang Gerakan Sosial Kemanusiaan</option>
+                  <option value="Bidang Diplomasi dan Kelembagaan">5. Bidang Diplomasi dan Kelembagaan</option>
+                  <option value="Bidang Bisnis dan Kemitraan Strategis">6. Bidang Bisnis dan Kemitraan Strategis</option>
+                  <option value="Bidang Media Kreatif">7. Bidang Media Kreatif</option>
+                  <option value="Bidang Jurnalistik">8. Bidang Jurnalistik</option>
+                  <option value="Bidang Manajemen Media dan Konten">9. Bidang Manajemen Media dan Konten</option>
+                  <option value="Bidang Kaderisasi">10. Bidang Kaderisasi</option>
+                  <option value="Bidang Pengembangan Kompetensi dan Karir">11. Bidang Pengembangan Kompetensi dan Karir</option>
+                  <option value="Bidang Event dan Komunitas">12. Bidang Event dan Komunitas</option>
+                  <option value="Data dan Informasi">13. Data dan Informasi</option>
+                </select>
+                <div id="subSekbid3Box" class="hidden pt-1">
+                  <label class="block text-xs font-bold text-burgundy-700 mb-1">Pilih Bidang Sekbid 3 <span class="text-burgundy-600">*</span></label>
+                  <select id="subSekbid3" class="w-full px-2.5 py-2 rounded-lg border border-burgundy-300 text-xs bg-white">
+                    <option value="">-- Pilih Bidang --</option>
+                    <option value="Bidang Pendidikan, Kajian, Literasi">Bidang Pendidikan, Kajian, Literasi</option>
+                    <option value="Bidang Advokasi Kebangsaan">Bidang Advokasi Kebangsaan</option>
+                    <option value="Bidang Gerakan Sosial Kemanusiaan">Bidang Gerakan Sosial Kemanusiaan</option>
+                    <option value="Bidang Diplomasi dan Kelembagaan">Bidang Diplomasi dan Kelembagaan</option>
+                    <option value="Bidang Bisnis dan Kemitraan Strategis">Bidang Bisnis dan Kemitraan Strategis</option>
+                    <option value="Bidang Media Kreatif">Bidang Media Kreatif</option>
+                    <option value="Bidang Jurnalistik">Bidang Jurnalistik</option>
+                    <option value="Bidang Manajemen Media dan Konten">Bidang Manajemen Media dan Konten</option>
+                    <option value="Bidang Kaderisasi">Bidang Kaderisasi</option>
+                    <option value="Bidang Pengembangan Kompetensi dan Karir">Bidang Pengembangan Kompetensi dan Karir</option>
+                    <option value="Bidang Event dan Komunitas">Bidang Event dan Komunitas</option>
+                  </select>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Bagian 3: Motivasi & Pengalaman Organisasi -->
+          <div class="space-y-4">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-burgundy-600 border-b border-neutral-200 pb-2">3. Motivasi &amp; Pengalaman Organisasi</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-semibold text-neutral-800 mb-1">Motivasi Mendaftar <span class="text-burgundy-600">*</span></label>
+                <textarea id="motivasi" rows="5" required placeholder="Ceritakan alasan dan visi kontribusi Anda bergabung dengan PPIDK TIMTENGKA..."
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 focus:ring-2 focus:ring-burgundy-600 outline-none text-sm"></textarea>
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-neutral-800 mb-1">Pengalaman Organisasi <span class="text-burgundy-600">*</span></label>
+                <textarea id="pengalaman" rows="5" required placeholder="Tuliskan riwayat kepanitiaan/organisasi, jabatan, dan peran Anda..."
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 focus:ring-2 focus:ring-burgundy-600 outline-none text-sm"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bagian 4: Unggah Dokumen Persyaratan -->
+          <div class="space-y-4">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-burgundy-600 border-b border-neutral-200 pb-2">4. Unggah Dokumen Persyaratan (Maks. 4 MB per file)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+              <div class="p-4 rounded-xl border border-neutral-200 bg-neutral-50">
+                <label class="block text-sm font-bold text-black mb-1">1. Curriculum Vitae (CV) <span class="text-burgundy-600">*</span></label>
+                <input type="file" id="fileCv" required accept=".pdf,application/pdf"
+                  class="w-full text-xs text-neutral-600 bg-white border border-neutral-300 rounded-lg p-2">
+                <p class="text-[11px] text-neutral-500 mt-1">Format PDF (maks. 4 MB).</p>
+              </div>
+
+              <div class="p-4 rounded-xl border border-neutral-200 bg-neutral-50">
+                <label class="block text-sm font-bold text-black mb-1">2. Bukti Mahasiswa / Surat Keterangan Mahasiswa Aktif <span class="text-burgundy-600">*</span></label>
+                <input type="file" id="fileBuktiMahasiswa" required accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/*"
+                  class="w-full text-xs text-neutral-600 bg-white border border-neutral-300 rounded-lg p-2">
+                <p class="text-[11px] text-neutral-500 mt-1">Kartu mahasiswa atau surat keterangan aktif mahasiswa (PDF/JPG/PNG).</p>
+              </div>
+
+              <div class="p-4 rounded-xl border border-neutral-200 bg-neutral-50">
+                <label class="block text-sm font-bold text-black mb-1">3. Portfolio</label>
+                <p id="badgePortfolio" class="text-xs font-medium text-neutral-500 mb-1.5">(Khusus untuk pelamar Media Kreatif dan Manajemen Media)</p>
+                <input type="file" id="filePortfolio" accept=".pdf,.jpg,.jpeg,.png,.zip,application/pdf,image/*"
+                  class="w-full text-xs text-neutral-600 bg-white border border-neutral-300 rounded-lg p-2">
+              </div>
+
+              <div class="p-4 rounded-xl border border-burgundy-200 bg-burgundy-50/40">
+                <label class="block text-sm font-bold text-black mb-1">4. Pas Foto Terbaru (HD) <span class="text-burgundy-600">*</span></label>
+                <input type="file" id="filePasFoto" required accept=".jpg,.jpeg,.png,image/*"
+                  class="w-full text-xs text-neutral-600 bg-white border border-neutral-300 rounded-lg p-2 mb-2">
+                <div class="text-[11px] text-neutral-700 bg-white border border-burgundy-200 rounded-lg p-2.5 space-y-1">
+                  <p class="font-bold text-burgundy-700">Ketentuan Pas Foto:</p>
+                  <ul class="list-disc list-inside space-y-0.5">
+                    <li>Foto terbaru dan jelas (tidak buram)</li>
+                    <li>Menggunakan jas hitam &amp; kemeja putih</li>
+                    <li>Foto setengah badan (diutamakan)</li>
+                    <li>Menggunakan latar belakang polos (diutamakan)</li>
+                    <li>Foto dikirim dalam kualitas asli (HD), bukan hasil screenshot</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-xl border border-neutral-200 bg-neutral-50">
+                <label class="block text-sm font-bold text-black mb-1">5. Surat Rekomendasi PPI Negara <span class="text-xs font-normal text-neutral-500">(Dapat menyusul saat wawancara)</span></label>
+                <input type="file" id="fileSuratRekom" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/*"
+                  class="w-full text-xs text-neutral-600 bg-white border border-neutral-300 rounded-lg p-2">
+                <p class="text-[11px] text-neutral-500 mt-1">Jika belum tersedia, dapat diunggah menyusul melalui tombol Cek Status Seleksi.</p>
+              </div>
+
+              <div class="p-4 rounded-xl border border-neutral-200 bg-neutral-50">
+                <label class="block text-sm font-bold text-black mb-1">6. Screenshot Hasil Big Five <span class="text-xs font-normal text-neutral-500">(Opsional)</span></label>
+                <input type="file" id="fileBigFive" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/*"
+                  class="w-full text-xs text-neutral-600 bg-white border border-neutral-300 rounded-lg p-2">
+                <p class="text-[11px] text-neutral-500 mt-1">Bersifat opsional. Format JPG/PNG/PDF.</p>
+              </div>
+
+              <div class="p-4 rounded-xl border border-burgundy-200 bg-burgundy-50/40 md:col-span-2">
+                <label class="block text-sm font-bold text-black mb-1">7. Pakta Integritas <span class="text-burgundy-600">*</span></label>
+                <p class="text-xs text-neutral-700 mb-2 leading-relaxed">
+                  Unduh format Pakta Integritas melalui tautan berikut:
+                  <a href="https://bit.ly/PaktaIntegritasTimtengkaProgresif" target="_blank" rel="noopener noreferrer"
+                     class="font-bold text-burgundy-700 underline break-all">https://bit.ly/PaktaIntegritasTimtengkaProgresif</a>
+                  (<em>make a copy</em> / buat salinan / unduh dalam format Word, lalu diisi di dokumen tsb. <strong>Jangan diisi langsung di GDocs terlampir.</strong>)
+                </p>
+                <input type="file" id="filePakta" required accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                  class="w-full text-xs text-neutral-600 bg-white border border-neutral-300 rounded-lg p-2">
+              </div>
+            </div>
+          </div>
+
+          <!-- Pernyataan Komitmen -->
+          <div class="p-4 rounded-xl bg-black text-white flex items-start gap-3">
+            <input type="checkbox" id="checkKomitmen" required class="mt-1 w-4 h-4 accent-burgundy-600 shrink-0">
+            <label for="checkKomitmen" class="text-xs sm:text-sm text-neutral-100 leading-relaxed cursor-pointer">
+              Dengan ini saya menyatakan bahwa data dan dokumen yang saya berikan adalah benar, dan Insya Allah saya siap menjadi Pengurus PPIDK TIMTENGKA Periode 2026–2027!
+            </label>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button type="button" onclick="goToPage(3)"
+              class="px-5 py-3.5 rounded-xl border border-neutral-300 text-neutral-700 hover:bg-neutral-100 font-bold text-sm transition">
+              ← Kembali
+            </button>
+            <button type="submit" id="btnSubmit"
+              class="flex-1 py-3.5 bg-burgundy-600 hover:bg-burgundy-700 text-white font-bold rounded-xl shadow-md transition flex items-center justify-center gap-2 text-base">
+              <span>Kirim Pendaftaran</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         HALAMAN TERIMA KASIH (SETELAH SUBMIT FORM)
+         ========================================== -->
+    <section id="page-thanks" class="hidden max-w-2xl mx-auto">
+      <div class="bg-white rounded-2xl shadow-sm border border-neutral-200 overflow-hidden text-center">
+        <div class="bg-gradient-to-br from-black via-neutral-950 to-burgundy-800 text-white px-6 py-10 border-b-4 border-burgundy-600">
+          <div class="w-16 h-16 rounded-full bg-burgundy-600 border-2 border-white/30 flex items-center justify-center mx-auto mb-4 text-3xl">✓</div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold">Terima Kasih Telah Mendaftar!</h2>
+          <p class="text-burgundy-200 text-sm sm:text-base mt-1 font-medium">Pendaftaran Anda sebagai Calon Pengurus PPIDK TIMTENGKA 2026–2027 telah kami terima.</p>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-5 text-sm sm:text-base text-neutral-800">
+          <div class="p-4 rounded-xl bg-neutral-50 border border-neutral-200 space-y-1">
+            <p class="text-xs uppercase tracking-wider text-neutral-500 font-bold">ID Registrasi Anda</p>
+            <p id="thanksRegId" class="text-xl font-extrabold text-burgundy-700 font-mono">TIMTENGKA-000000</p>
+            <p class="text-xs text-neutral-600 pt-1">Email terdaftar: <strong id="thanksEmail" class="text-black">-</strong></p>
+          </div>
+
+          <div class="p-5 rounded-xl bg-burgundy-50 border border-burgundy-200 text-left space-y-2">
+            <p class="font-bold text-burgundy-800">📩 Langkah Selanjutnya:</p>
+            <p class="text-sm text-neutral-800 leading-relaxed">
+              Mohon simpan ID Registrasi di atas dan <strong>tetap mengikuti informasi selanjutnya yang akan dikirimkan melalui email terdaftar Anda</strong> (periksa folder <em>Inbox</em> maupun <em>Spam/Promosi</em> secara berkala).
+            </p>
+          </div>
+
+          <div class="pt-2">
+            <button onclick="goToPage(1)"
+              class="w-full sm:w-auto px-8 py-3 bg-black hover:bg-neutral-800 text-white font-bold rounded-xl transition text-sm">
+              Kembali ke Halaman Utama
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         HALAMAN 5: CEK STATUS SELEKSI (HANYA DARI HALAMAN 1)
+         ========================================== -->
+    <section id="page-5" class="hidden max-w-2xl mx-auto">
+      <div class="bg-white rounded-2xl shadow-sm border border-neutral-200 p-6 sm:p-8 space-y-5">
+        <div class="flex justify-between items-center border-b border-neutral-200 pb-4">
+          <div>
+            <h2 class="text-xl font-bold text-black">Cek Status Seleksi</h2>
+            <p class="text-xs sm:text-sm text-neutral-500 mt-0.5">Masukkan <strong>Email</strong> atau <strong>ID Registrasi</strong> Anda.</p>
+          </div>
+          <button onclick="goToPage(1)" class="px-3.5 py-2 rounded-lg border border-neutral-300 text-xs font-bold text-neutral-700 hover:bg-neutral-100">
+            ← Halaman Utama
+          </button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input type="text" id="inputCekStatus" placeholder="Contoh: nama@email.com atau TIMTENGKA-123456"
+            class="flex-grow px-4 py-2.5 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-burgundy-600 outline-none text-sm">
+          <button onclick="prosesCekStatus()" id="btnCek"
+            class="px-6 py-2.5 bg-burgundy-600 hover:bg-burgundy-700 text-white font-bold rounded-xl text-sm transition shrink-0">
+            Cari
+          </button>
+        </div>
+
+        <div id="hasilStatus" class="hidden"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-black text-neutral-400 text-center py-5 text-xs border-t border-neutral-800 mt-10">
+    &copy; 2026 PPIDK TIMTENGKA — Kabinet Timtengka Progresif. All rights reserved.
+  </footer>
 
   <script>
-    // Ganti dengan URL Web App Google Apps Script Anda (berakhiran /exec)
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx6tbK8zoEa4EdcJMC4lNkL2NiRB3GE_lRZpz__ark53F3aba-e-GwqFGmHDccb2mX-QA/exec";
+    // ==============================================================
+    // GANTI DENGAN URL DEPLOYMENT WEB APP GOOGLE APPS SCRIPT (/exec)
+    // ==============================================================
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwt6ip9tP0YQzE-pe5SCqFLdS15yUm3zKTpzmCpqoJsUpHt9FRN_zoyvzKZXNVeDF49VQ/exec";
 
-    const form = document.getElementById("appForm");
-    const submitBtn = document.getElementById("submitBtn");
-    const statusBox = document.getElementById("status");
+    // Deteksi otomatis parameter ?jalur=close pada URL GitHub Pages
+    (function initJalur() {
+      const params = new URLSearchParams(window.location.search);
+      if ((params.get("jalur") || "").toLowerCase() === "close") {
+        document.getElementById("jalurRekrutmenInput").value = "Close Recruitment";
+        document.getElementById("bannerJalurBadge").textContent = "CLOSE RECRUITMENT PENGURUS";
+      }
+    })();
 
-    form.addEventListener("submit", async (e) => {
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    // Helper komunikasi ke Google Apps Script via fetch() (Bebas blokir Safari ITP)
+    async function callGasApi(payload) {
+      const response = await fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        throw new Error("Server Google merespons dengan status " + response.status);
+      }
+      return await response.json();
+    }
+
+    // --- PERPINDAHAN HALAMAN & UPDATE INDIKATOR TAHAP NON-KLIK ---
+    function goToPage(pageTarget) {
+      ['page-1', 'page-2', 'page-3', 'page-4', 'page-5', 'page-thanks'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+
+      const stepBar = document.getElementById('stepIndicatorBar');
+      const statusBadge = document.getElementById('statusModeBadge');
+
+      if (pageTarget === 5) {
+        document.getElementById('page-5').classList.remove('hidden');
+        stepBar.classList.add('hidden');
+        statusBadge.classList.remove('hidden');
+      } else if (pageTarget === 'thanks') {
+        document.getElementById('page-thanks').classList.remove('hidden');
+        stepBar.classList.remove('hidden');
+        statusBadge.classList.add('hidden');
+        updateStepBadges(5);
+      } else {
+        document.getElementById('page-' + pageTarget).classList.remove('hidden');
+        stepBar.classList.remove('hidden');
+        statusBadge.classList.add('hidden');
+        updateStepBadges(pageTarget);
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateStepBadges(activeStep) {
+      const labels = [
+        { num: 1, text: "Pengenalan" },
+        { num: 2, text: "Ketentuan" },
+        { num: 3, text: "Timeline" },
+        { num: 4, text: "Formulir" }
+      ];
+
+      labels.forEach(item => {
+        const el = document.getElementById('step-badge-' + item.num);
+        if (item.num < activeStep) {
+          el.textContent = `✓ ${item.text}`;
+          el.className = "px-2.5 py-1 rounded-full font-semibold bg-burgundy-900 text-burgundy-200 border border-burgundy-700";
+        } else if (item.num === activeStep) {
+          el.textContent = `${item.num}. ${item.text}`;
+          el.className = "px-2.5 py-1 rounded-full font-bold bg-burgundy-600 text-white";
+        } else {
+          el.textContent = `${item.num}. ${item.text}`;
+          el.className = "px-2.5 py-1 rounded-full font-medium bg-neutral-900 text-neutral-400 border border-neutral-800";
+        }
+      });
+    }
+
+    // --- DINAMIS 3 PILIHAN DIVISI & PORTFOLIO ---
+    function handleDivisiChange(num) {
+      const divVal = document.getElementById('divisi' + num).value;
+      const box = document.getElementById('subSekbid' + num + 'Box');
+      const subSelect = document.getElementById('subSekbid' + num);
+
+      if (divVal === 'Sekretaris Bidang') {
+        box.classList.remove('hidden');
+        subSelect.required = true;
+      } else {
+        box.classList.add('hidden');
+        subSelect.required = false;
+        subSelect.value = "";
+      }
+
+      const selections = [
+        document.getElementById('divisi1').value,
+        document.getElementById('divisi2').value,
+        document.getElementById('divisi3').value,
+        document.getElementById('subSekbid1').value,
+        document.getElementById('subSekbid2').value,
+        document.getElementById('subSekbid3').value
+      ];
+      const mediaFields = ['Bidang Media Kreatif', 'Bidang Manajemen Media dan Konten'];
+      const needPortfolio = selections.some(v => mediaFields.includes(v));
+
+      const portInput = document.getElementById('filePortfolio');
+      const portBadge = document.getElementById('badgePortfolio');
+      if (needPortfolio) {
+        portInput.required = true;
+        portBadge.textContent = "* (Wajib untuk pelamar Media Kreatif & Manajemen Media)";
+        portBadge.className = "text-xs font-bold text-burgundy-600 mb-1.5";
+      } else {
+        portInput.required = false;
+        portBadge.textContent = "(Khusus untuk pelamar Media Kreatif dan Manajemen Media)";
+        portBadge.className = "text-xs font-medium text-neutral-500 mb-1.5";
+      }
+    }
+
+    document.getElementById('subSekbid1').addEventListener('change', () => handleDivisiChange(1));
+    document.getElementById('subSekbid2').addEventListener('change', () => handleDivisiChange(2));
+    document.getElementById('subSekbid3').addEventListener('change', () => handleDivisiChange(3));
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = err => reject(err);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // --- SUBMIT PENDAFTARAN BERTAHAP VIA FETCH ---
+    async function handleFormSubmit(e) {
       e.preventDefault();
 
-      // Siapkan data dari form
-      const payload = {
-        nama: document.getElementById("nama").value.trim(),
-        email: document.getElementById("email").value.trim(),
-        pesan: document.getElementById("pesan").value.trim()
+      const fileFields = [
+        { key: 'cv', label: '1_CV', inputId: 'fileCv', title: 'CV' },
+        { key: 'buktiMahasiswa', label: '2_BuktiMahasiswa', inputId: 'fileBuktiMahasiswa', title: 'Bukti Mahasiswa Aktif' },
+        { key: 'portfolio', label: '3_Portfolio', inputId: 'filePortfolio', title: 'Portfolio' },
+        { key: 'pasFoto', label: '4_PasFoto', inputId: 'filePasFoto', title: 'Pas Foto' },
+        { key: 'suratRekomendasi', label: '5_SuratRekomendasiPPI', inputId: 'fileSuratRekom', title: 'Surat Rekomendasi PPI' },
+        { key: 'bigFive', label: '6_HasilBigFive', inputId: 'fileBigFive', title: 'Screenshot Big Five' },
+        { key: 'paktaIntegritas', label: '7_PaktaIntegritas', inputId: 'filePakta', title: 'Pakta Integritas' }
+      ];
+
+      // Batas maksimal 4 MB per file agar aman dari limit payload POST Google Apps Script
+      for (const f of fileFields) {
+        const el = document.getElementById(f.inputId);
+        if (el.files[0] && el.files[0].size > 4 * 1024 * 1024) {
+          alert(`Ukuran berkas "${f.title}" melebihi batas maksimal 4 MB. Silakan perkecil ukuran file terlebih dahulu.`);
+          return;
+        }
+      }
+
+      const formatDivisi = (n) => {
+        const d = document.getElementById('divisi' + n).value;
+        const s = document.getElementById('subSekbid' + n).value;
+        if (!d) return "";
+        return d === 'Sekretaris Bidang' ? `Sekretaris Bidang (${s})` : d;
       };
 
-      // Ubah status tombol saat loading
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Mengirim...";
-      statusBox.style.display = "none";
+      const divisi1Full = formatDivisi(1);
+      const divisi2Full = formatDivisi(2);
+      const divisi3Full = formatDivisi(3);
+      const jalurVal = document.getElementById('jalurRekrutmenInput').value;
+
+      const btn = document.getElementById('btnSubmit');
+      const setProgress = (text) => {
+        btn.disabled = true;
+        btn.innerHTML = `<div class="loader"></div><span>${text}</span>`;
+      };
 
       try {
-        const response = await fetch(SCRIPT_URL, {
-          method: "POST",
-          redirect: "follow",
-          headers: {
-            // Gunakan text/plain agar terhindar dari blokir CORS preflight GAS
-            "Content-Type": "text/plain;charset=utf-8"
-          },
-          body: JSON.stringify(payload)
+        setProgress("Memvalidasi data & menyiapkan folder Drive...");
+        const prep = await callGasApi({
+          action: "prepare",
+          data: {
+            nama: document.getElementById('nama').value,
+            email: document.getElementById('email').value,
+            ppiNegara: document.getElementById('ppiNegara').value,
+            jalur: jalurVal
+          }
         });
 
-        if (!response.ok) {
-          throw new Error(`HTTP error! Status: ${response.status}`);
+        if (!prep.success) {
+          alert(prep.message);
+          btn.disabled = false;
+          btn.innerHTML = `<span>Kirim Pendaftaran</span>`;
+          return;
         }
 
-        const result = await response.json();
+        const uploadedLinks = {};
+        const selectedFiles = fileFields.filter(f => document.getElementById(f.inputId).files.length > 0);
 
-        if (result.status === "success") {
-          showStatus(result.message || "Data berhasil dikirim!", "success");
-          form.reset();
+        for (let i = 0; i < selectedFiles.length; i++) {
+          const item = selectedFiles[i];
+          const fileObj = document.getElementById(item.inputId).files[0];
+          setProgress(`Mengunggah ${item.title} (${i + 1}/${selectedFiles.length})...`);
+
+          const base64 = await readFileAsBase64(fileObj);
+          const upRes = await callGasApi({
+            action: "uploadFile",
+            folderId: prep.folderId,
+            labelBerkas: item.label,
+            base64Data: base64,
+            fileName: fileObj.name,
+            mimeType: fileObj.type || "application/octet-stream"
+          });
+
+          if (!upRes.success) throw new Error(upRes.message);
+          uploadedLinks[item.key] = upRes.url;
+        }
+
+        setProgress("Menyimpan pendaftaran ke database...");
+        const finalRes = await callGasApi({
+          action: "simpan",
+          data: {
+            jalur: jalurVal,
+            nama: document.getElementById('nama').value,
+            jenisKelamin: document.getElementById('jenisKelamin').value,
+            email: document.getElementById('email').value,
+            whatsapp: document.getElementById('whatsapp').value,
+            ppiNegara: document.getElementById('ppiNegara').value,
+            universitas: document.getElementById('universitas').value,
+            jenjang: document.getElementById('jenjang').value,
+            jurusan: document.getElementById('jurusan').value,
+            divisi1Full: divisi1Full,
+            divisi2Full: divisi2Full,
+            divisi3Full: divisi3Full,
+            motivasi: document.getElementById('motivasi').value,
+            pengalaman: document.getElementById('pengalaman').value,
+            folderUrl: prep.folderUrl,
+            links: uploadedLinks
+          }
+        });
+
+        btn.disabled = false;
+        btn.innerHTML = `<span>Kirim Pendaftaran</span>`;
+
+        if (finalRes.success) {
+          document.getElementById('thanksRegId').textContent = finalRes.regId;
+          document.getElementById('thanksEmail').textContent = finalRes.email;
+          document.getElementById('formPendaftaran').reset();
+          handleDivisiChange(1);
+          handleDivisiChange(2);
+          handleDivisiChange(3);
+          goToPage('thanks');
         } else {
-          showStatus(result.message || "Terjadi kesalahan di server.", "error");
+          alert(finalRes.message);
         }
-      } catch (error) {
-        console.error("Fetch error:", error);
-        showStatus("Gagal mengirim data. Pastikan URL Web App benar dan akses diatur ke 'Anyone'.", "error");
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Kirim Data";
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerHTML = `<span>Kirim Pendaftaran</span>`;
+        alert("Terjadi kendala saat mengirim pendaftaran: " + err.message);
       }
-    });
+    }
 
-    function showStatus(message, type) {
-      statusBox.textContent = message;
-      statusBox.className = type === "success" ? "status-success" : "status-error";
-      statusBox.style.display = "block";
+    // --- CEK STATUS & UNGGAH SUSULAN VIA FETCH ---
+    function getStatusBadge(status) {
+      switch (status) {
+        case 'Diterima': return 'bg-burgundy-600 text-white';
+        case 'Ditolak': return 'bg-neutral-200 text-neutral-700';
+        case 'Wawancara': return 'bg-black text-white';
+        case 'Lolos Berkas': return 'bg-burgundy-100 text-burgundy-800';
+        default: return 'bg-neutral-100 text-neutral-800 border border-neutral-300';
+      }
+    }
+
+    async function prosesCekStatus() {
+      const keyword = document.getElementById('inputCekStatus').value;
+      const box = document.getElementById('hasilStatus');
+      const btn = document.getElementById('btnCek');
+
+      btn.disabled = true;
+      btn.textContent = "Mencari...";
+
+      try {
+        const res = await callGasApi({
+          action: "cekStatus",
+          keyword: keyword
+        });
+
+        box.classList.remove('hidden');
+
+        if (!res.success) {
+          box.innerHTML = `<div class="p-4 rounded-xl bg-burgundy-50 text-burgundy-700 text-sm border border-burgundy-200">${escapeHtml(res.message)}</div>`;
+          return;
+        }
+
+        const d = res.data;
+        const badgeColor = getStatusBadge(d.status);
+        const hasRekom = d.suratRekomendasi && d.suratRekomendasi.startsWith('http');
+
+        box.innerHTML = `
+          <div class="p-5 rounded-xl bg-neutral-50 border border-neutral-200 space-y-4">
+            <div class="flex flex-wrap justify-between items-start gap-2">
+              <div>
+                <span class="text-xs font-mono text-neutral-500">${escapeHtml(d.regId)}</span>
+                <h3 class="text-lg font-bold text-black">${escapeHtml(d.nama)} (${escapeHtml(d.jenisKelamin)})</h3>
+                <p class="text-xs text-neutral-600">${escapeHtml(d.ppiNegara)} • ${escapeHtml(d.universitas)} (${escapeHtml(d.jenjang)} - ${escapeHtml(d.jurusan)})</p>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-bold ${badgeColor}">${escapeHtml(d.status)}</span>
+            </div>
+
+            <div class="text-sm text-neutral-700 border-t border-neutral-200 pt-3 space-y-1">
+              <p><strong>Pilihan 1:</strong> ${escapeHtml(d.divisi1)}</p>
+              <p><strong>Pilihan 2:</strong> ${escapeHtml(d.divisi2)}</p>
+              <p><strong>Pilihan 3:</strong> ${escapeHtml(d.divisi3)}</p>
+              <p><strong>Surat Rekomendasi PPI:</strong> ${hasRekom ? `<a href="${escapeHtml(d.suratRekomendasi)}" target="_blank" class="text-burgundy-600 font-bold underline">Sudah Terlampir (Lihat Berkas)</a>` : `<span class="text-burgundy-700 font-semibold">Belum diunggah (Dapat menyusul saat wawancara)</span>`}</p>
+            </div>
+
+            <div class="bg-white p-3.5 rounded-lg border border-neutral-200 text-sm">
+              <p class="text-xs font-bold text-neutral-500 uppercase mb-1">Catatan Panitia:</p>
+              <p class="text-neutral-800">${escapeHtml(d.catatan || "-")}</p>
+            </div>
+
+            <div class="bg-burgundy-50 p-4 rounded-xl border border-burgundy-200 space-y-2.5">
+              <p class="text-xs font-bold text-burgundy-800 uppercase">Unggah Susulan / Perbarui Surat Rekomendasi PPI Negara</p>
+              <p class="text-xs text-neutral-700">Gunakan form ini jika Anda belum mengunggah atau ingin memperbarui Surat Rekomendasi PPI Negara.</p>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input type="file" id="fileSusulanInput" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/*"
+                  class="flex-grow text-xs text-neutral-600 bg-white border border-burgundy-200 rounded-lg p-1.5">
+                <button onclick="kirimBerkasSusulan('${escapeHtml(d.regId)}')" id="btnUploadSusulan"
+                  class="px-4 py-2 bg-burgundy-600 hover:bg-burgundy-700 text-white rounded-lg text-xs font-bold shrink-0">
+                  Unggah Berkas
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        box.classList.remove('hidden');
+        box.innerHTML = `<div class="p-4 rounded-xl bg-red-50 text-red-700 text-sm border border-red-200">Gagal terhubung ke server: ${escapeHtml(err.message)}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Cari";
+      }
+    }
+
+    async function kirimBerkasSusulan(regId) {
+      const input = document.getElementById('fileSusulanInput');
+      if (!input.files || input.files.length === 0) {
+        alert("Pilih file Surat Rekomendasi PPI Negara terlebih dahulu.");
+        return;
+      }
+      const file = input.files[0];
+      if (file.size > 4 * 1024 * 1024) {
+        alert("Ukuran file maksimal 4 MB.");
+        return;
+      }
+
+      const btn = document.getElementById('btnUploadSusulan');
+      btn.disabled = true;
+      btn.textContent = "Mengunggah...";
+
+      try {
+        const base64 = await readFileAsBase64(file);
+        const res = await callGasApi({
+          action: "uploadSusulan",
+          regId: regId,
+          base64Data: base64,
+          fileName: file.name,
+          mimeType: file.type || "application/octet-stream"
+        });
+        alert(res.message);
+        if (res.success) prosesCekStatus();
+      } catch (err) {
+        alert("Gagal mengunggah: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Unggah Berkas";
+      }
     }
   </script>
 </body>
