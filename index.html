@@ -39,6 +39,8 @@
     }
     @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
   </style>
+  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+</head>
 </head>
 <body class="bg-neutral-50 text-neutral-900 min-h-screen flex flex-col">
 
@@ -584,7 +586,10 @@
               Dengan ini saya menyatakan bahwa data dan dokumen yang saya berikan adalah benar, dan Insya Allah saya siap menjadi Pengurus PPIDK TIMTENGKA Periode 2026–2027!
             </label>
           </div>
-
+<!-- Widget Google reCAPTCHA -->
+          <div class="flex justify-center sm:justify-start">
+            <div class="g-recaptcha" data-sitekey="6Le1TkAuAAAAANtxtfZEK_sbs81YXEzRY2jm2QYz"></div>
+          </div>
           <div class="flex flex-col sm:flex-row gap-3">
             <button type="button" onclick="goToPage(3)"
               class="px-5 py-3.5 rounded-xl border border-neutral-300 text-neutral-700 hover:bg-neutral-100 font-bold text-sm transition">
@@ -901,11 +906,17 @@
         btn.disabled = true;
         btn.innerHTML = `<div class="loader"></div><span>${text}</span>`;
       };
-
+// Validasi Google reCAPTCHA sebelum mengirim ke server
+      const captchaToken = grecaptcha.getResponse();
+      if (!captchaToken) {
+        alert("Silakan centang kotak verifikasi 'I'm not a robot' (reCAPTCHA) terlebih dahulu.");
+        return;
+      }
       try {
-        setProgress("Memvalidasi data & menyiapkan pengiriman...");
+        setProgress("Memvalidasi data & menyiapkan folder Drive...");
         const prep = await callGasApi({
           action: "prepare",
+          captchaToken: captchaToken,
           data: {
             nama: document.getElementById('nama').value,
             email: document.getElementById('email').value,
@@ -915,6 +926,7 @@
         });
 
         if (!prep.success) {
+          grecaptcha.reset(); // Reset captcha jika gagal
           alert(prep.message);
           btn.disabled = false;
           btn.innerHTML = `<span>Kirim Pendaftaran</span>`;
@@ -974,6 +986,7 @@
           document.getElementById('thanksRegId').textContent = finalRes.regId;
           document.getElementById('thanksEmail').textContent = finalRes.email;
           document.getElementById('formPendaftaran').reset();
+          grecaptcha.reset();
           handleDivisiChange(1);
           handleDivisiChange(2);
           handleDivisiChange(3);
@@ -982,6 +995,7 @@
           alert(finalRes.message);
         }
       } catch (err) {
+        grecaptcha.reset();
         btn.disabled = false;
         btn.innerHTML = `<span>Kirim Pendaftaran</span>`;
         alert("Terjadi kendala saat mengirim pendaftaran: " + err.message);
