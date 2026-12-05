@@ -937,8 +937,8 @@
             motivasi: document.getElementById('motivasi').value,
             pengalaman: document.getElementById('pengalaman').value,
             folderUrl: prep.folderUrl,
-            links: uploadedLinks
-            linkTwibbon: document.getElementById('linkTwibbon').value.trim() 
+            links: uploadedLinks,
+            linkTwibbon: document.getElementById('linkTwibbon')?.value.trim() || ""
           }
         });
 
