@@ -231,7 +231,7 @@
         <div class="p-6 sm:p-8 space-y-4">
           <div class="flex items-center justify-between text-xs text-neutral-600 bg-neutral-100 px-3.5 py-2 rounded-lg border border-neutral-200">
             <span>📅 Tanggal hari ini: <strong id="timelineTodayLabel" class="text-black">-</strong></span>
-            <span class="text-burgundy-700 font-semibold">Highlight otomatis</span>
+            <span class="text-burgundy-700 font-semibold">Highlight saat ini</span>
           </div>
 
           <!-- Kontainer Timeline Dinamis -->
@@ -903,7 +903,7 @@
       };
 
       try {
-        setProgress("Memvalidasi data & menyiapkan folder Drive...");
+        setProgress("Memvalidasi data & menyiapkan pengiriman...");
         const prep = await callGasApi({
           action: "prepare",
           data: {
