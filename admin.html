@@ -381,8 +381,15 @@
       const params = new URLSearchParams(window.location.search);
       const ssoToken = params.get("sso_token");
       const ssoApiUrl = params.get("sso_api");
+      const errBox = document.getElementById("loginError");
 
       if (ssoToken && ssoApiUrl) {
+        if (errBox) {
+          errBox.className = "p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold";
+          errBox.textContent = "⏳ Sedang memverifikasi sesi login dari Pusat SSO...";
+          errBox.classList.remove("hidden");
+        }
+
         try {
           const res = await callGasApi({ action: "adminSsoLogin", ssoToken, ssoApiUrl });
           if (res.success) {
@@ -392,9 +399,25 @@
             showDashboard(res.adminName);
             loadApplicants();
             return;
+          } else if (errBox) {
+            errBox.className = "p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold";
+            errBox.textContent = "Gagal login SSO: " + (res.message || "Token tidak valid.");
           }
-        } catch (e) {}
+        } catch (e) {
+          if (errBox) {
+            errBox.className = "p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold";
+            errBox.textContent = "Gagal menghubungi server Recruitment: " + e.message;
+          }
+        }
       }
+
+      const token = sessionStorage.getItem("ppidk_admin_token");
+      const name = sessionStorage.getItem("ppidk_admin_name");
+      if (token) {
+        showDashboard(name || "Admin");
+        loadApplicants();
+      }
+    })();
 
       const token = sessionStorage.getItem("ppidk_admin_token");
       const name = sessionStorage.getItem("ppidk_admin_name");
