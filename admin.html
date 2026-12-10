@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel Rekrutmen - PPIDK TIMTENGKA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            burgundy: {
+              50: '#fdf2f4',
+              100: '#fce4e8',
+              200: '#f8ccd5',
+              300: '#f0a3b3',
+              500: '#9f1d35',
+              600: '#800020',
+              700: '#66001a',
+              800: '#4d0013',
+              900: '#33000d'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .loader {
+      border: 3px solid rgba(255,255,255,0.3);
+      border-top: 3px solid #ffffff;
+      border-radius: 50%;
+      width: 16px;
+      height: 16px;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  </style>
+</head>
+<body class="bg-neutral-100 text-neutral-900 min-h-screen flex flex-col">
+
+  <!-- ==========================================
+       HALAMAN LOGIN ADMIN
+       ========================================== -->
+  <section id="loginSection" class="flex-grow flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-lg border border-neutral-200 overflow-hidden">
+      <div class="bg-gradient-to-br from-black via-neutral-950 to-burgundy-800 text-white p-6 text-center border-b-4 border-burgundy-600">
+        <div class="w-12 h-12 rounded-xl bg-burgundy-600 border border-burgundy-300/30 flex items-center justify-center font-extrabold text-lg mx-auto mb-3">PT</div>
+        <h1 class="text-xl font-extrabold tracking-tight">Panel Admin Rekrutmen</h1>
+        <p class="text-xs text-burgundy-200 mt-1">PPIDK TIMTENGKA • Kabinet Timtengka Progresif</p>
+      </div>
+
+      <form id="formLogin" onsubmit="handleAdminLogin(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-neutral-600 mb-1.5">Email Admin Terdaftar</label>
+          <input type="email" id="loginEmail" required placeholder="admin@ppidktimtengka.id"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-burgundy-600 outline-none text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-neutral-600 mb-1.5">Kode Akses / Password</label>
+          <input type="password" id="loginPassword" required placeholder="••••••••"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-burgundy-600 outline-none text-sm">
+        </div>
+
+        <div id="loginError" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium"></div>
+
+        <button type="submit" id="btnLogin"
+          class="w-full py-3 bg-burgundy-600 hover:bg-burgundy-700 text-white font-bold rounded-xl shadow-md transition text-sm flex items-center justify-center gap-2">
+          <span>Masuk ke Dashboard</span>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       DASHBOARD ADMIN
+       ========================================== -->
+  <div id="dashboardSection" class="hidden flex-grow flex flex-col">
+    <!-- Topbar -->
+    <header class="bg-black text-white shadow-md sticky top-0 z-30 border-b-2 border-burgundy-600">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-burgundy-600 flex items-center justify-center font-extrabold text-sm">PT</div>
+          <div>
+            <h1 class="font-extrabold text-sm sm:text-base leading-none">Admin Panel PPIDK TIMTENGKA</h1>
+            <p id="adminWelcome" class="text-[11px] text-burgundy-200 mt-1">Login sebagai Admin</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="loadApplicants()" id="btnRefresh"
+            class="px-3.5 py-2 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-bold border border-neutral-700 transition">
+            ↻ Refresh Data
+          </button>
+          <button onclick="handleLogout()"
+            class="px-3.5 py-2 rounded-lg bg-burgundy-600 hover:bg-burgundy-700 text-white text-xs font-bold transition">
+            Keluar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl w-full mx-auto px-4 py-6 space-y-5 flex-grow">
+      <!-- Ringkasan Statistik -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
+        <div class="bg-white p-4 rounded-xl border border-neutral-200 shadow-sm">
+          <p class="text-[11px] font-bold uppercase text-neutral-500">Total Pendaftar</p>
+          <p id="statTotal" class="text-2xl font-extrabold text-black mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-neutral-200 shadow-sm">
+          <p class="text-[11px] font-bold uppercase text-neutral-500">Menunggu Verif</p>
+          <p id="statMenunggu" class="text-2xl font-extrabold text-neutral-700 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-blue-200 shadow-sm">
+          <p class="text-[11px] font-bold uppercase text-blue-600">Diproses Divisi</p>
+          <p id="statProses" class="text-2xl font-extrabold text-blue-700 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-amber-200 shadow-sm">
+          <p class="text-[11px] font-bold uppercase text-amber-600">Perlu Perbaikan</p>
+          <p id="statPerbaikan" class="text-2xl font-extrabold text-amber-700 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-purple-200 shadow-sm">
+          <p class="text-[11px] font-bold uppercase text-purple-600">Cadangan</p>
+          <p id="statCadangan" class="text-2xl font-extrabold text-purple-700 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-red-200 shadow-sm">
+          <p class="text-[11px] font-bold uppercase text-red-600">Ditolak</p>
+          <p id="statDitolak" class="text-2xl font-extrabold text-red-700 mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Menu Search & Filter Lengkap -->
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-neutral-200 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-extrabold text-black uppercase tracking-wider">Pencarian &amp; Filter Pendaftar</h2>
+          <button onclick="resetFilters()" class="text-xs font-bold text-burgundy-600 hover:underline">Reset Semua Filter</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
+          <!-- Search -->
+          <div class="lg:col-span-2">
+            <input type="text" id="searchInput" oninput="applyFilters()"
+              placeholder="Cari nama, ID registrasi, email, kampus, jurusan..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-burgundy-600 outline-none text-xs sm:text-sm">
+          </div>
+
+          <!-- Filter Divisi Pilihan -->
+          <div>
+            <select id="filterDivisi" onchange="applyFilters()"
+              class="w-full px-3 py-2.5 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-burgundy-600 outline-none text-xs sm:text-sm bg-white">
+              <option value="">Semua Divisi Pilihan</option>
+              <option value="Biro Monitoring dan Evaluasi">Biro Monitoring dan Evaluasi</option>
+              <option value="Biro Data dan Informasi">Biro Data dan Informasi</option>
+              <option value="Sekretaris Bidang / Biro">Sekretaris Bidang / Biro</option>
+              <option value="Bidang Pendidikan, Kajian, Literasi">Bidang Pendidikan, Kajian, Literasi</option>
+              <option value="Bidang Advokasi Kebangsaan">Bidang Advokasi Kebangsaan</option>
+              <option value="Bidang Gerakan Sosial Kemanusiaan">Bidang Gerakan Sosial Kemanusiaan</option>
+              <option value="Bidang Diplomasi dan Kelembagaan">Bidang Diplomasi dan Kelembagaan</option>
+              <option value="Bidang Bisnis dan Kemitraan Strategis">Bidang Bisnis dan Kemitraan Strategis</option>
+              <option value="Bidang Media Kreatif">Bidang Media Kreatif</option>
+              <option value="Bidang Jurnalistik">Bidang Jurnalistik</option>
+              <option value="Bidang Manajemen Media dan Konten">Bidang Manajemen Media dan Konten</option>
+              <option value="Bidang Kaderisasi">Bidang Kaderisasi</option>
+              <option value="Bidang Pengembangan Kompetensi dan Karir">Bidang Pengembangan Kompetensi dan Karir</option>
+              <option value="Bidang Event dan Komunitas">Bidang Event dan Komunitas</option>
+            </select>
+          </div>
+
+          <!-- Filter Status -->
+          <div>
+            <select id="filterStatus" onchange="applyFilters()"
+              class="w-full px-3 py-2.5 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-burgundy-600 outline-none text-xs sm:text-sm bg-white">
+              <option value="">Semua Status</option>
+              <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+              <option value="Data diproses divisi pertama">Data diproses divisi pertama</option>
+              <option value="Data diproses divisi kedua">Data diproses divisi kedua</option>
+              <option value="Data diproses divisi ketiga">Data diproses divisi ketiga</option>
+              <option value="Perlu perbaikan data">Perlu perbaikan data</option>
+              <option value="Cadangan">Cadangan</option>
+              <option value="Ditolak">Ditolak</option>
+            </select>
+          </div>
+
+          <!-- Filter PPI Negara -->
+          <div>
+            <select id="filterPpi" onchange="applyFilters()"
+              class="w-full px-3 py-2.5 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-burgundy-600 outline-none text-xs sm:text-sm bg-white">
+              <option value="">Semua Asal PPI Negara</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Baris Filter Tambahan: Jalur & Posisi Pilihan Divisi -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+          <select id="filterJalur" onchange="applyFilters()"
+            class="px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white">
+            <option value="">Semua Jalur (Open &amp; Close)</option>
+            <option value="Open Recruitment">Open Recruitment</option>
+            <option value="Close Recruitment">Close Recruitment</option>
+          </select>
+
+          <select id="filterPrioritasDivisi" onchange="applyFilters()"
+            class="px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white">
+            <option value="all">Cocokkan di Semua Pilihan Divisi (1, 2, atau 3)</option>
+            <option value="1">Khusus Pilihan Divisi 1</option>
+            <option value="2">Khusus Pilihan Divisi 2</option>
+            <option value="3">Khusus Pilihan Divisi 3</option>
+          </select>
+
+          <div class="flex items-center justify-end text-xs text-neutral-600 font-medium">
+            Menampilkan <strong id="filteredCount" class="mx-1 text-black">0</strong> data
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel Daftar Pendaftar -->
+      <div class="bg-white rounded-2xl border border-neutral-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-neutral-950 text-white text-xs uppercase tracking-wider">
+                <th class="py-3.5 px-4">ID &amp; Jalur</th>
+                <th class="py-3.5 px-4">Nama &amp; Kontak</th>
+                <th class="py-3.5 px-4">Asal PPI &amp; Akademik</th>
+                <th class="py-3.5 px-4">Pilihan Divisi</th>
+                <th class="py-3.5 px-4">Status</th>
+                <th class="py-3.5 px-4 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody" class="divide-y divide-neutral-200 text-xs sm:text-sm">
+              <tr>
+                <td colspan="6" class="py-10 text-center text-neutral-500">Memuat data pendaftar...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==========================================
+       MODAL POP-UP VERIFIKASI DATA PENDAFTAR
+       ========================================== -->
+  <div id="verifyModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white w-full max-w-4xl rounded-2xl shadow-2xl border border-neutral-200 overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <!-- Header Modal -->
+      <div class="bg-black text-white px-5 py-4 border-b-4 border-burgundy-600 flex justify-between items-center shrink-0">
+        <div>
+          <span id="modalRegId" class="text-xs font-mono text-burgundy-200">TIMTENGKA-000000</span>
+          <h3 id="modalNama" class="text-lg font-extrabold leading-tight">Nama Pendaftar</h3>
+        </div>
+        <button onclick="closeVerifyModal()" class="w-8 h-8 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-white font-bold text-sm">✕</button>
+      </div>
+
+      <!-- Body Modal (Scrollable) -->
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-6 text-sm flex-grow">
+        <!-- Info Biodata -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-neutral-50 p-4 rounded-xl border border-neutral-200">
+          <div class="space-y-1.5 text-xs sm:text-sm">
+            <p><span class="text-neutral-500">Jalur / Waktu:</span> <strong id="modalJalurWaktu">-</strong></p>
+            <p><span class="text-neutral-500">Jenis Kelamin:</span> <strong id="modalGender">-</strong></p>
+            <p><span class="text-neutral-500">Email:</span> <strong id="modalEmail">-</strong></p>
+            <p><span class="text-neutral-500">WhatsApp:</span> <a id="modalWa" href="#" target="_blank" class="text-burgundy-700 font-bold hover:underline">-</a></p>
+          </div>
+          <div class="space-y-1.5 text-xs sm:text-sm">
+            <p><span class="text-neutral-500">Asal PPI Negara:</span> <strong id="modalPpi">-</strong></p>
+            <p><span class="text-neutral-500">Universitas:</span> <strong id="modalUniv">-</strong></p>
+            <p><span class="text-neutral-500">Jenjang / Jurusan:</span> <strong id="modalJurusan">-</strong></p>
+          </div>
+        </div>
+
+        <!-- Pilihan Divisi -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-3 rounded-xl bg-burgundy-50/60 border border-burgundy-200">
+            <p class="text-[11px] font-bold uppercase text-burgundy-700">Pilihan Divisi 1</p>
+            <p id="modalDiv1" class="font-bold text-neutral-900 text-xs sm:text-sm mt-0.5">-</p>
+          </div>
+          <div class="p-3 rounded-xl bg-neutral-50 border border-neutral-200">
+            <p class="text-[11px] font-bold uppercase text-neutral-500">Pilihan Divisi 2</p>
+            <p id="modalDiv2" class="font-bold text-neutral-900 text-xs sm:text-sm mt-0.5">-</p>
+          </div>
+          <div class="p-3 rounded-xl bg-neutral-50 border border-neutral-200">
+            <p class="text-[11px] font-bold uppercase text-neutral-500">Pilihan Divisi 3</p>
+            <p id="modalDiv3" class="font-bold text-neutral-900 text-xs sm:text-sm mt-0.5">-</p>
+          </div>
+        </div>
+
+        <!-- Motivasi & Pengalaman -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-3.5 rounded-xl border border-neutral-200 bg-white">
+            <p class="text-xs font-extrabold uppercase text-burgundy-700 mb-1.5">Motivasi Mendaftar</p>
+            <p id="modalMotivasi" class="text-xs sm:text-sm text-neutral-700 whitespace-pre-line leading-relaxed">-</p>
+          </div>
+          <div class="p-3.5 rounded-xl border border-neutral-200 bg-white">
+            <p class="text-xs font-extrabold uppercase text-burgundy-700 mb-1.5">Pengalaman Organisasi</p>
+            <p id="modalPengalaman" class="text-xs sm:text-sm text-neutral-700 whitespace-pre-line leading-relaxed">-</p>
+          </div>
+        </div>
+
+        <!-- Tombol Lihat File Lampiran -->
+        <div class="space-y-2.5">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-black border-b border-neutral-200 pb-1.5">Berkas Lampiran Pendaftar</h4>
+          <div id="modalFilesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <!-- Panel Aksi Verifikasi & Status -->
+        <div class="p-4 sm:p-5 rounded-xl bg-neutral-50 border-2 border-burgundy-200 space-y-4">
+          <div>
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-burgundy-700 mb-2.5">Pilih Status Verifikasi / Aksi</h4>
+            <div id="statusActionButtons" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div>
+            <label for="modalCatatan" class="block text-xs font-extrabold uppercase tracking-wider text-black mb-1.5">
+              Catatan dari PPIDK Timtengka
+            </label>
+            <textarea id="modalCatatan" rows="3" placeholder="Tuliskan catatan hasil verifikasi, instruksi perbaikan data, atau info wawancara..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-white focus:ring-2 focus:ring-burgundy-600 outline-none text-sm"></textarea>
+          </div>
+
+          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-neutral-200 cursor-pointer">
+            <input type="checkbox" id="checkKirimEmail" checked class="mt-0.5 w-4 h-4 accent-burgundy-600">
+            <span class="text-xs sm:text-sm text-neutral-800">
+              <strong>Kirim email notifikasi ke pendaftar</strong> (mengirimkan status terbaru dan catatan di atas ke email pendaftar).
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Footer Modal -->
+      <div class="bg-neutral-100 px-5 py-3.5 border-t border-neutral-200 flex flex-col sm:flex-row justify-end gap-2.5 shrink-0">
+        <button onclick="closeVerifyModal()"
+          class="px-5 py-2.5 rounded-xl border border-neutral-300 bg-white hover:bg-neutral-50 text-neutral-700 font-bold text-xs sm:text-sm">
+          Tutup
+        </button>
+        <button onclick="saveVerification()" id="btnSaveVerify"
+          class="px-6 py-2.5 rounded-xl bg-burgundy-600 hover:bg-burgundy-700 text-white font-bold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2">
+          <span>Simpan Perubahan Status</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // URL Deployment Google Apps Script (/exec)
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyZyQrkMqo8IhfPcGpG2n0lbHte4tODTsGLkhZGJOPa5wiCeb8IAXl-wNT3qykR_1kq/exec";
+
+    const STATUS_OPTIONS = [
+      "Menunggu Verifikasi",
+      "Data diproses divisi pertama",
+      "Data diproses divisi kedua",
+      "Data diproses divisi ketiga",
+      "Perlu perbaikan data",
+      "Cadangan",
+      "Ditolak"
+    ];
+
+    let allApplicants = [];
+    let activeRegId = null;
+    let selectedStatus = "Menunggu Verifikasi";
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    async function callGasApi(payload) {
+      const response = await fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return await response.json();
+    }
+
+    // --- LOGIN SAAT HALAMAN DIBUKA ---
+    (async function initSession() {
+      const params = new URLSearchParams(window.location.search);
+      const ssoToken = params.get("sso_token");
+      const ssoApiUrl = params.get("sso_api");
+
+      if (ssoToken && ssoApiUrl) {
+        try {
+          const res = await callGasApi({ action: "adminSsoLogin", ssoToken, ssoApiUrl });
+          if (res.success) {
+            sessionStorage.setItem("ppidk_admin_token", res.token);
+            sessionStorage.setItem("ppidk_admin_name", res.adminName);
+            window.history.replaceState({}, document.title, window.location.pathname);
+            showDashboard(res.adminName);
+            loadApplicants();
+            return;
+          }
+        } catch (e) {}
+      }
+
+      const token = sessionStorage.getItem("ppidk_admin_token");
+      const name = sessionStorage.getItem("ppidk_admin_name");
+      if (token) {
+        showDashboard(name || "Admin");
+        loadApplicants();
+      }
+    })();
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const errBox = document.getElementById("loginError");
+      const btn = document.getElementById("btnLogin");
+
+      errBox.classList.add("hidden");
+      btn.disabled = true;
+      btn.innerHTML = `<div class="loader"></div><span>Memverifikasi...</span>`;
+
+      try {
+        const res = await callGasApi({ action: "adminLogin", email, password });
+        if (!res.success) {
+          errBox.textContent = res.message;
+          errBox.classList.remove("hidden");
+          return;
+        }
+        sessionStorage.setItem("ppidk_admin_token", res.token);
+        sessionStorage.setItem("ppidk_admin_name", res.adminName);
+        showDashboard(res.adminName);
+        loadApplicants();
+      } catch (err) {
+        errBox.textContent = "Gagal terhubung ke server: " + err.message;
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<span>Masuk ke Dashboard</span>`;
+      }
+    }
+
+    function showDashboard(adminName) {
+      document.getElementById("loginSection").classList.add("hidden");
+      document.getElementById("dashboardSection").classList.remove("hidden");
+      document.getElementById("adminWelcome").textContent = "Login sebagai: " + adminName;
+    }
+
+    function handleLogout() {
+      sessionStorage.removeItem("ppidk_admin_token");
+      sessionStorage.removeItem("ppidk_admin_name");
+      location.reload();
+    }
+
+    // --- MUAT DATA PENDAFTAR ---
+    async function loadApplicants() {
+      const token = sessionStorage.getItem("ppidk_admin_token");
+      const tbody = document.getElementById("tableBody");
+      const btnRef = document.getElementById("btnRefresh");
+
+      btnRef.disabled = true;
+      btnRef.textContent = "Memuat...";
+      tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-neutral-500">Mengambil data dari Google Sheets...</td></tr>`;
+
+      try {
+        const res = await callGasApi({ action: "adminGetAll", token });
+        if (res.unauthorized) {
+          alert(res.message);
+          handleLogout();
+          return;
+        }
+        if (!res.success) throw new Error(res.message);
+
+        allApplicants = res.data || [];
+        populatePpiFilter();
+        updateStats();
+        applyFilters();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-red-600 font-semibold">Error: ${escapeHtml(err.message)}</td></tr>`;
+      } finally {
+        btnRef.disabled = false;
+        btnRef.textContent = "↻ Refresh Data";
+      }
+    }
+
+    function populatePpiFilter() {
+      const select = document.getElementById("filterPpi");
+      const currentVal = select.value;
+      const ppiSet = [...new Set(allApplicants.map(a => a.ppiNegara).filter(Boolean))].sort();
+      select.innerHTML = `<option value="">Semua Asal PPI Negara</option>` +
+        ppiSet.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
+      select.value = currentVal;
+    }
+
+    function updateStats() {
+      document.getElementById("statTotal").textContent = allApplicants.length;
+      document.getElementById("statMenunggu").textContent = allApplicants.filter(a => a.status === "Menunggu Verifikasi").length;
+      document.getElementById("statProses").textContent = allApplicants.filter(a => a.status.startsWith("Data diproses")).length;
+      document.getElementById("statPerbaikan").textContent = allApplicants.filter(a => a.status === "Perlu perbaikan data").length;
+      document.getElementById("statCadangan").textContent = allApplicants.filter(a => a.status === "Cadangan").length;
+      document.getElementById("statDitolak").textContent = allApplicants.filter(a => a.status === "Ditolak").length;
+    }
+
+    function getStatusBadgeClass(status) {
+      switch (status) {
+        case "Data diproses divisi pertama": return "bg-emerald-100 text-emerald-800 border border-emerald-300";
+        case "Data diproses divisi kedua": return "bg-blue-100 text-blue-800 border border-blue-300";
+        case "Data diproses divisi ketiga": return "bg-indigo-100 text-indigo-800 border border-indigo-300";
+        case "Perlu perbaikan data": return "bg-amber-100 text-amber-800 border border-amber-300";
+        case "Cadangan": return "bg-purple-100 text-purple-800 border border-purple-300";
+        case "Ditolak": return "bg-red-100 text-red-800 border border-red-300";
+        default: return "bg-neutral-100 text-neutral-700 border border-neutral-300";
+      }
+    }
+
+    // --- FILTER & SEARCH ---
+    function applyFilters() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const fDiv = document.getElementById("filterDivisi").value;
+      const fPrio = document.getElementById("filterPrioritasDivisi").value;
+      const fStat = document.getElementById("filterStatus").value;
+      const fPpi = document.getElementById("filterPpi").value;
+      const fJalur = document.getElementById("filterJalur").value;
+
+      const filtered = allApplicants.filter(a => {
+        if (q) {
+          const hay = `${a.regId} ${a.nama} ${a.email} ${a.whatsapp} ${a.universitas} ${a.jurusan} ${a.ppiNegara}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        if (fStat && a.status !== fStat) return false;
+        if (fPpi && a.ppiNegara !== fPpi) return false;
+        if (fJalur && a.jalur !== fJalur) return false;
+
+        if (fDiv) {
+          const d1 = a.divisi1 || "";
+          const d2 = a.divisi2 || "";
+          const d3 = a.divisi3 || "";
+          if (fPrio === "1" && !d1.includes(fDiv)) return false;
+          if (fPrio === "2" && !d2.includes(fDiv)) return false;
+          if (fPrio === "3" && !d3.includes(fDiv)) return false;
+          if (fPrio === "all" && !d1.includes(fDiv) && !d2.includes(fDiv) && !d3.includes(fDiv)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("filteredCount").textContent = filtered.length;
+      renderTable(filtered);
+    }
+
+    function resetFilters() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("filterDivisi").value = "";
+      document.getElementById("filterPrioritasDivisi").value = "all";
+      document.getElementById("filterStatus").value = "";
+      document.getElementById("filterPpi").value = "";
+      document.getElementById("filterJalur").value = "";
+      applyFilters();
+    }
+
+    function renderTable(list) {
+      const tbody = document.getElementById("tableBody");
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-neutral-500">Tidak ada data pendaftar yang sesuai dengan filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(a => `
+        <tr class="hover:bg-neutral-50 transition">
+          <td class="py-3.5 px-4 align-top">
+            <div class="font-mono font-bold text-burgundy-700 text-xs">${escapeHtml(a.regId)}</div>
+            <div class="text-[11px] text-neutral-500 mt-0.5">${escapeHtml(a.waktu)}</div>
+            <span class="inline-block mt-1 px-2 py-0.5 rounded bg-neutral-200 text-neutral-800 text-[10px] font-bold">${escapeHtml(a.jalur)}</span>
+          </td>
+          <td class="py-3.5 px-4 align-top">
+            <div class="font-bold text-black">${escapeHtml(a.nama)}</div>
+            <div class="text-xs text-neutral-600">${escapeHtml(a.email)}</div>
+            <div class="text-[11px] text-neutral-500">${escapeHtml(a.whatsapp)}</div>
+          </td>
+          <td class="py-3.5 px-4 align-top">
+            <div class="font-semibold text-neutral-800">${escapeHtml(a.ppiNegara)}</div>
+            <div class="text-xs text-neutral-600">${escapeHtml(a.universitas)}</div>
+            <div class="text-[11px] text-neutral-500">${escapeHtml(a.jenjang)} • ${escapeHtml(a.jurusan)}</div>
+          </td>
+          <td class="py-3.5 px-4 align-top text-xs space-y-1 max-w-xs">
+            <div><span class="font-bold text-burgundy-700">1:</span> ${escapeHtml(a.divisi1)}</div>
+            <div><span class="font-bold text-neutral-600">2:</span> ${escapeHtml(a.divisi2)}</div>
+            ${a.divisi3 && a.divisi3 !== "-" ? `<div><span class="font-bold text-neutral-400">3:</span> ${escapeHtml(a.divisi3)}</div>` : ""}
+          </td>
+          <td class="py-3.5 px-4 align-top">
+            <span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold ${getStatusBadgeClass(a.status)}">
+              ${escapeHtml(a.status)}
+            </span>
+          </td>
+          <td class="py-3.5 px-4 align-top text-center">
+            <button onclick="openVerifyModal('${escapeHtml(a.regId)}')"
+              class="px-3.5 py-2 rounded-lg bg-burgundy-600 hover:bg-burgundy-700 text-white text-xs font-bold shadow-xs transition whitespace-nowrap">
+              Verifikasi Data
+            </button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    // --- POP-UP MODAL VERIFIKASI ---
+    function openVerifyModal(regId) {
+      const a = allApplicants.find(item => item.regId === regId);
+      if (!a) return;
+
+      activeRegId = a.regId;
+      selectedStatus = a.status || "Menunggu Verifikasi";
+
+      document.getElementById("modalRegId").textContent = a.regId;
+      document.getElementById("modalNama").textContent = a.nama;
+      document.getElementById("modalJalurWaktu").textContent = `${a.jalur} • ${a.waktu}`;
+      document.getElementById("modalGender").textContent = a.jenisKelamin;
+      document.getElementById("modalEmail").textContent = a.email;
+
+      const waClean = (a.whatsapp || "").replace(/[^0-9]/g, "");
+      const waEl = document.getElementById("modalWa");
+      waEl.textContent = a.whatsapp;
+      waEl.href = waClean ? `https://wa.me/${waClean}` : "#";
+
+      document.getElementById("modalPpi").textContent = a.ppiNegara;
+      document.getElementById("modalUniv").textContent = a.universitas;
+      document.getElementById("modalJurusan").textContent = `${a.jenjang} — ${a.jurusan}`;
+      document.getElementById("modalDiv1").textContent = a.divisi1;
+      document.getElementById("modalDiv2").textContent = a.divisi2;
+      document.getElementById("modalDiv3").textContent = a.divisi3 || "-";
+      document.getElementById("modalMotivasi").textContent = a.motivasi || "-";
+      document.getElementById("modalPengalaman").textContent = a.pengalaman || "-";
+      document.getElementById("modalCatatan").value = a.catatan || "";
+      document.getElementById("checkKirimEmail").checked = true;
+
+      // Render tombol lampiran berkas
+      const files = [
+        { label: "📁 Folder Drive Kandidat", url: a.folderUrl },
+        { label: "📄 1. Curriculum Vitae (CV)", url: a.cv },
+        { label: "🎓 2. Bukti Mahasiswa Aktif", url: a.buktiMahasiswa },
+        { label: "🎨 3. Portfolio", url: a.portfolio },
+        { label: "🖼️ 4. Pas Foto Terbaru", url: a.pasFoto },
+        { label: "✉️ 5. Surat Rekomendasi PPI", url: a.suratRekomendasi },
+        { label: "📊 6. Hasil Big Five", url: a.bigFive },
+        { label: "📝 7. Pakta Integritas", url: a.paktaIntegritas },
+        { label: "🔗 8. Bukti Upload Twibbon", url: a.linkTwibbon }
+      ];
+
+      document.getElementById("modalFilesGrid").innerHTML = files.map(f => {
+        const valid = f.url && /^https?:\/\//i.test(f.url.trim());
+        if (valid) {
+          return `
+            <a href="${escapeHtml(f.url.trim())}" target="_blank" rel="noopener noreferrer"
+              class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-white border border-burgundy-200 hover:bg-burgundy-50 hover:border-burgundy-500 text-xs font-bold text-burgundy-800 transition">
+              <span class="truncate pr-2">${f.label}</span>
+              <span class="shrink-0">↗</span>
+            </a>`;
+        }
+        return `
+          <div class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-neutral-100 border border-neutral-200 text-xs text-neutral-400">
+            <span class="truncate pr-2">${f.label}</span>
+            <span class="text-[10px] shrink-0">${escapeHtml(f.url || "Kosong")}</span>
+          </div>`;
+      }).join("");
+
+      renderStatusActionButtons();
+      document.getElementById("verifyModal").classList.remove("hidden");
+    }
+
+    function renderStatusActionButtons() {
+      const container = document.getElementById("statusActionButtons");
+      container.innerHTML = STATUS_OPTIONS.map(st => {
+        const isSelected = st === selectedStatus;
+        const cls = isSelected
+          ? "bg-burgundy-600 text-white border-burgundy-700 ring-2 ring-burgundy-300 shadow-sm"
+          : "bg-white text-neutral-700 border-neutral-300 hover:bg-neutral-100";
+        return `
+          <button type="button" onclick="selectStatusAction('${escapeHtml(st)}')"
+            class="px-3 py-2 rounded-xl border text-xs font-bold transition ${cls}">
+            ${isSelected ? "✓ " : ""}${escapeHtml(st)}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectStatusAction(st) {
+      selectedStatus = st;
+      renderStatusActionButtons();
+    }
+
+    function closeVerifyModal() {
+      document.getElementById("verifyModal").classList.add("hidden");
+      activeRegId = null;
+    }
+
+    async function saveVerification() {
+      if (!activeRegId) return;
+      const token = sessionStorage.getItem("ppidk_admin_token");
+      const catatan = document.getElementById("modalCatatan").value.trim();
+      const kirimEmail = document.getElementById("checkKirimEmail").checked;
+      const btn = document.getElementById("btnSaveVerify");
+
+      btn.disabled = true;
+      btn.innerHTML = `<div class="loader"></div><span>Menyimpan...</span>`;
+
+      try {
+        const res = await callGasApi({
+          action: "adminUpdateStatus",
+          token: token,
+          regId: activeRegId,
+          status: selectedStatus,
+          catatan: catatan,
+          kirimEmail: kirimEmail
+        });
+
+        if (res.unauthorized) {
+          alert(res.message);
+          handleLogout();
+          return;
+        }
+        if (!res.success) throw new Error(res.message);
+
+        // Perbarui data lokal agar tabel langsung ter-update
+        const idx = allApplicants.findIndex(a => a.regId === activeRegId);
+        if (idx !== -1) {
+          allApplicants[idx].status = selectedStatus;
+          allApplicants[idx].catatan = catatan || "-";
+        }
+
+        updateStats();
+        applyFilters();
+        closeVerifyModal();
+        alert(res.message);
+      } catch (err) {
+        alert("Gagal menyimpan perubahan: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<span>Simpan Perubahan Status</span>`;
+      }
+    }
+  </script>
+</body>
+</html>
