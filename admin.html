@@ -429,14 +429,6 @@
       }
     })();
 
-      const token = sessionStorage.getItem("ppidk_admin_token");
-      const name = sessionStorage.getItem("ppidk_admin_name");
-      if (token) {
-        showDashboard(name || "Admin");
-        loadApplicants();
-      }
-    })();
-
     async function handleAdminLogin(e) {
       e.preventDefault();
       const email = document.getElementById("loginEmail").value.trim();
