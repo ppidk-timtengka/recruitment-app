@@ -49,30 +49,9 @@
   <section id="loginSection" class="flex-grow flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white rounded-2xl shadow-lg border border-neutral-200 overflow-hidden">
       <div class="bg-gradient-to-br from-black via-neutral-950 to-burgundy-800 text-white p-6 text-center border-b-4 border-burgundy-600">
-        
-        <h1 class="text-xl font-extrabold tracking-tight">Panel Admin Rekrutmen</h1>
-        <p class="text-xs text-burgundy-200 mt-1">PPIDK TIMTENGKA • Kabinet Timtengka Progresif</p>
+        <h1 class="text-xl font-extrabold tracking-tight">Sebentar lagi akan diarahkan ke Dashboard Admin</h1>
+        <p class="text-xs text-burgundy-200 mt-1">SSO Login PPIDK TIMTENGKA • Kabinet Timtengka Simfoni</p>
       </div>
-
-      <form id="formLogin" onsubmit="handleAdminLogin(event)" class="p-6 space-y-4">
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-neutral-600 mb-1.5">Email Admin Terdaftar</label>
-          <input type="email" id="loginEmail" required placeholder="admin@ppidktimtengka.id"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-burgundy-600 outline-none text-sm">
-        </div>
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-neutral-600 mb-1.5">Kode Akses / Password</label>
-          <input type="password" id="loginPassword" required placeholder="••••••••"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-burgundy-600 outline-none text-sm">
-        </div>
-
-        <div id="loginError" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium"></div>
-
-        <button type="submit" id="btnLogin"
-          class="w-full py-3 bg-burgundy-600 hover:bg-burgundy-700 text-white font-bold rounded-xl shadow-md transition text-sm flex items-center justify-center gap-2">
-          <span>Masuk ke Dashboard</span>
-        </button>
-      </form>
     </div>
   </section>
 
@@ -114,9 +93,9 @@
           <p class="text-[11px] font-bold uppercase text-neutral-500">Total Pendaftar</p>
           <p id="statTotal" class="text-2xl font-extrabold text-black mt-1">0</p>
         </div>
-        <div class="bg-white p-4 rounded-xl border border-neutral-200 shadow-sm">
-          <p class="text-[11px] font-bold uppercase text-neutral-500">Menunggu Verif</p>
-          <p id="statMenunggu" class="text-2xl font-extrabold text-neutral-700 mt-1">0</p>
+        <div class="bg-white p-4 rounded-xl border border-[#44FF00] shadow-sm">
+          <p class="text-[11px] font-bold uppercase text-neutral-700">Diterima!</p>
+          <p id="statDiterima" class="text-2xl font-extrabold text-neutral-900 mt-1">0</p>
         </div>
         <div class="bg-white p-4 rounded-xl border border-blue-200 shadow-sm">
           <p class="text-[11px] font-bold uppercase text-blue-600">Diproses Divisi</p>
@@ -184,6 +163,7 @@
               <option value="Data diproses divisi ketiga">Data diproses divisi ketiga</option>
               <option value="Perlu perbaikan data">Perlu perbaikan data</option>
               <option value="Cadangan">Cadangan</option>
+              <option value="Diterima!">Diterima!</option>
               <option value="Ditolak">Ditolak</option>
             </select>
           </div>
@@ -359,6 +339,7 @@
       "Data diproses divisi ketiga",
       "Perlu perbaikan data",
       "Cadangan",
+      "Diterima!",
       "Ditolak"
     ];
 
@@ -509,7 +490,7 @@
 
     function updateStats() {
       document.getElementById("statTotal").textContent = allApplicants.length;
-      document.getElementById("statMenunggu").textContent = allApplicants.filter(a => a.status === "Menunggu Verifikasi").length;
+      document.getElementById("statDiterima").textContent = allApplicants.filter(a => a.status === "Diterima!").length;
       document.getElementById("statProses").textContent = allApplicants.filter(a => a.status.startsWith("Data diproses")).length;
       document.getElementById("statPerbaikan").textContent = allApplicants.filter(a => a.status === "Perlu perbaikan data").length;
       document.getElementById("statCadangan").textContent = allApplicants.filter(a => a.status === "Cadangan").length;
@@ -523,6 +504,7 @@
         case "Data diproses divisi ketiga": return "bg-indigo-100 text-indigo-800 border border-indigo-300";
         case "Perlu perbaikan data": return "bg-amber-100 text-amber-800 border border-amber-300";
         case "Cadangan": return "bg-purple-100 text-purple-800 border border-purple-300";
+        case "Diterima!": return "bg-[#44FF00] text-neutral-950 border border-[#36cc00]";
         case "Ditolak": return "bg-red-100 text-red-800 border border-red-300";
         default: return "bg-neutral-100 text-neutral-700 border border-neutral-300";
       }
@@ -685,7 +667,9 @@
       container.innerHTML = STATUS_OPTIONS.map(st => {
         const isSelected = st === selectedStatus;
         const cls = isSelected
-          ? "bg-burgundy-600 text-white border-burgundy-700 ring-2 ring-burgundy-300 shadow-sm"
+          ? (st === "Diterima!"
+              ? "bg-[#44FF00] text-neutral-950 border-[#36cc00] ring-2 ring-[#44FF00]/50 shadow-sm"
+              : "bg-burgundy-600 text-white border-burgundy-700 ring-2 ring-burgundy-300 shadow-sm")
           : "bg-white text-neutral-700 border-neutral-300 hover:bg-neutral-100";
         return `
           <button type="button" onclick="selectStatusAction('${escapeHtml(st)}')"
