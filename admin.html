@@ -161,10 +161,11 @@
               class="w-full px-3 py-2.5 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-burgundy-600 outline-none text-xs sm:text-sm bg-white">
               <option value="">Semua Status</option>
               <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
-              <option value="Data diproses divisi pertama">Data diproses divisi pertama</option>
-              <option value="Data diproses divisi kedua">Data diproses divisi kedua</option>
-              <option value="Data diproses divisi ketiga">Data diproses divisi ketiga</option>
+              <option value="Diproses divisi pertama">Diproses divisi pertama</option>
+              <option value="Diproses divisi kedua">Diproses divisi kedua</option>
+              <option value="Diproses divisi ketiga">Diproses divisi ketiga</option>
               <option value="Perlu perbaikan data">Perlu perbaikan data</option>
+              <option value="Proses Wawancara">Proses Wawancara</option>
               <option value="Cadangan">Cadangan</option>
               <option value="Diterima!">Diterima!</option>
               <option value="Ditolak">Ditolak</option>
@@ -337,9 +338,10 @@
 
     const STATUS_OPTIONS = [
       "Menunggu Verifikasi",
-      "Data diproses divisi pertama",
-      "Data diproses divisi kedua",
-      "Data diproses divisi ketiga",
+      "Diproses divisi pertama",
+      "Diproses divisi kedua",
+      "Diproses divisi ketiga",
+      "Proses Wawancara",
       "Perlu perbaikan data",
       "Cadangan",
       "Diterima!",
@@ -494,7 +496,7 @@
     function updateStats() {
       document.getElementById("statTotal").textContent = allApplicants.length;
       document.getElementById("statDiterima").textContent = allApplicants.filter(a => a.status === "Diterima!").length;
-      document.getElementById("statProses").textContent = allApplicants.filter(a => a.status.startsWith("Data diproses")).length;
+      document.getElementById("statProses").textContent = allApplicants.filter(a => a.status.startsWith("Diproses")).length;
       document.getElementById("statPerbaikan").textContent = allApplicants.filter(a => a.status === "Perlu perbaikan data").length;
       document.getElementById("statCadangan").textContent = allApplicants.filter(a => a.status === "Cadangan").length;
       document.getElementById("statDitolak").textContent = allApplicants.filter(a => a.status === "Ditolak").length;
@@ -502,10 +504,11 @@
 
     function getStatusBadgeClass(status) {
       switch (status) {
-        case "Data diproses divisi pertama": return "bg-emerald-100 text-emerald-800 border border-emerald-300";
-        case "Data diproses divisi kedua": return "bg-blue-100 text-blue-800 border border-blue-300";
-        case "Data diproses divisi ketiga": return "bg-indigo-100 text-indigo-800 border border-indigo-300";
+        case "Diproses divisi pertama": return "bg-emerald-100 text-emerald-800 border border-emerald-300";
+        case "Diproses divisi kedua": return "bg-blue-100 text-blue-800 border border-blue-300";
+        case "Diproses divisi ketiga": return "bg-indigo-100 text-indigo-800 border border-indigo-300";
         case "Perlu perbaikan data": return "bg-amber-100 text-amber-800 border border-amber-300";
+        case "Proses Wawancara": return "bg-purple-100 text-purple-800 border border-purple-300";
         case "Cadangan": return "bg-purple-100 text-purple-800 border border-purple-300";
         case "Diterima!": return "bg-[#44FF00] text-neutral-950 border border-[#36cc00]";
         case "Ditolak": return "bg-red-100 text-red-800 border border-red-300";
