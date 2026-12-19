@@ -316,6 +316,14 @@
             </span>
           </label>
         </div>
+
+        <div class="pt-2 border-t border-neutral-200">
+            <label for="modalCatatanInternal" class="block text-xs font-extrabold uppercase tracking-wider text-amber-900 mb-1.5">
+              Catatan Internal PPIDK Timtengka (Tidak Tampil ke Pelamar)
+            </label>
+            <textarea id="modalCatatanInternal" rows="2" placeholder="Catatan rahasia panitia, pertimbangan pengalihan biro, atau evaluasi wawancara..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-amber-50/60 focus:ring-2 focus:ring-burgundy-600 outline-none text-sm"></textarea>
+          </div>
       </div>
 
       <!-- Footer Modal -->
@@ -632,6 +640,7 @@
       document.getElementById("modalMotivasi").textContent = a.motivasi || "-";
       document.getElementById("modalPengalaman").textContent = a.pengalaman || "-";
       document.getElementById("modalCatatan").value = a.catatan || "";
+      document.getElementById("modalCatatanInternal").value = a.catatanInternal || "";
       document.getElementById("checkKirimEmail").checked = true;
 
       // Render tombol lampiran berkas
@@ -700,6 +709,7 @@
       if (!activeRegId) return;
       const token = sessionStorage.getItem("ppidk_admin_token");
       const catatan = document.getElementById("modalCatatan").value.trim();
+      const catatanInternal = document.getElementById("modalCatatanInternal").value.trim();
       const kirimEmail = document.getElementById("checkKirimEmail").checked;
       const btn = document.getElementById("btnSaveVerify");
 
@@ -713,6 +723,7 @@
           regId: activeRegId,
           status: selectedStatus,
           catatan: catatan,
+          catatanInternal: catatanInternal,
           kirimEmail: kirimEmail
         });
 
@@ -728,6 +739,7 @@
         if (idx !== -1) {
           allApplicants[idx].status = selectedStatus;
           allApplicants[idx].catatan = catatan || "-";
+          allApplicants[idx].catatanInternal = catatanInternal;
         }
 
         updateStats();
