@@ -294,11 +294,6 @@
         </div>
 
         <form id="formPendaftaran" onsubmit="handleFormSubmit(event)" class="p-6 sm:p-8 space-y-8">
-          <!-- ... Isi formulir tetap sama, tidak perlu diubah ... -->
-        </form>
-      </div>
-    </section>
-
           <!-- Bagian 1: Data Diri & Akademik -->
           <div class="space-y-4">
             <h3 class="text-sm font-extrabold uppercase tracking-wider text-burgundy-600 border-b border-neutral-200 pb-2">1. Data Diri &amp; Akademik</h3>
@@ -725,19 +720,50 @@
   </footer>
 
   <script>
-    // ==============================================================
-    // GANTI DENGAN URL DEPLOYMENT WEB APP GOOGLE APPS SCRIPT (/exec)
-    // ==============================================================
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyZyQrkMqo8IhfPcGpG2n0lbHte4tODTsGLkhZGJOPa5wiCeb8IAXl-wNT3qykR_1kq/exec";
 
-    // Deteksi otomatis parameter ?jalur=close pada URL GitHub Pages
-    (function initJalur() {
+    // [BARU] Ubah ke false jika suatu saat Open Recruitment dibuka kembali
+    const OPEN_RECRUITMENT_CLOSED = true;
+
+    function isCloseRecruitment() {
       const params = new URLSearchParams(window.location.search);
-      if ((params.get("jalur") || "").toLowerCase() === "close") {
+      return (params.get("jalur") || "").toLowerCase() === "close";
+    }
+
+    // [UBAH] Deteksi otomatis jalur & terapkan penutupan Open Recruitment
+    (function initJalur() {
+      const closeMode = isCloseRecruitment();
+      const formEl = document.getElementById("formPendaftaran");
+      const closedNoticeEl = document.getElementById("openClosedNotice");
+      const bannerBadge = document.getElementById("bannerJalurBadge");
+      const formTitle = document.getElementById("formHeaderTitle");
+      const formDesc = document.getElementById("formHeaderDesc");
+
+      if (closeMode) {
         document.getElementById("jalurRekrutmenInput").value = "Close Recruitment";
-        document.getElementById("bannerJalurBadge").textContent = "CLOSE RECRUITMENT PENGURUS";
+        if (bannerBadge) bannerBadge.textContent = "CLOSE RECRUITMENT PENGURUS";
+        if (formEl) formEl.classList.remove("hidden");
+        if (closedNoticeEl) closedNoticeEl.classList.add("hidden");
+      } else if (OPEN_RECRUITMENT_CLOSED) {
+        if (bannerBadge) bannerBadge.textContent = "OPEN RECRUITMENT DITUTUP";
+        if (formTitle) formTitle.textContent = "Pendaftaran Open Recruitment Ditutup";
+        if (formDesc) formDesc.textContent = "Akses pengisian formulir jalur terbuka sudah tidak tersedia.";
+        if (formEl) formEl.classList.add("hidden");
+        if (closedNoticeEl) closedNoticeEl.classList.remove("hidden");
       }
     })();
+
+    // <!-- ... renderTimeline(), escapeHtml(), callGasApi(), goToPage(), updateStepBadges(), handleDivisiChange(), readFileAsBase64() tetap sama ... -->
+
+    // --- SUBMIT PENDAFTARAN BERTAHAP VIA FETCH ---
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+
+      // [BARU] Penjagaan ganda agar form Open Recruitment tidak bisa disubmit
+      if (OPEN_RECRUITMENT_CLOSED && !isCloseRecruitment()) {
+        alert("Mohon maaf, pendaftaran Open Recruitment telah ditutup.");
+        return;
+      }
 // --- HIGHLIGHT TIMELINE OTOMATIS SESUAI TANGGAL SAAT INI ---
     function renderTimeline() {
       const container = document.getElementById("timelineContainer");
