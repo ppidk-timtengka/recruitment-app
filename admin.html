@@ -106,8 +106,16 @@
           <p id="statPerbaikan" class="text-2xl font-extrabold text-amber-700 mt-1">0</p>
         </div>
         <div class="bg-white p-4 rounded-xl border border-purple-200 shadow-sm">
-          <p class="text-[11px] font-bold uppercase text-purple-600">Cadangan</p>
-          <p id="statCadangan" class="text-2xl font-extrabold text-purple-700 mt-1">0</p>
+          <p class="text-[11px] font-bold uppercase text-purple-600">Wawancara</p>
+          <p id="statWawancara" class="text-2xl font-extrabold text-purple-700 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-orange-200 shadow-sm">
+          <p class="text-[11px] font-bold uppercase text-orange-600">Perlu Verifikasi</p>
+          <p id="statVerifikasi" class="text-2xl font-extrabold text-orange-700 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-fuchsia-200 shadow-sm">
+          <p class="text-[11px] font-bold uppercase text-fuchsia-600">Cadangan</p>
+          <p id="statCadangan" class="text-2xl font-extrabold text-fuchsia-700 mt-1">0</p>
         </div>
         <div class="bg-white p-4 rounded-xl border border-red-200 shadow-sm">
           <p class="text-[11px] font-bold uppercase text-red-600">Ditolak</p>
@@ -352,6 +360,8 @@
       "Proses Wawancara",
       "Perlu perbaikan data",
       "Cadangan",
+      "Proses Wawancara",
+      "Cadangan",
       "Diterima!",
       "Ditolak"
     ];
@@ -505,6 +515,8 @@
       document.getElementById("statTotal").textContent = allApplicants.length;
       document.getElementById("statDiterima").textContent = allApplicants.filter(a => a.status === "Diterima!").length;
       document.getElementById("statProses").textContent = allApplicants.filter(a => a.status.startsWith("Diproses")).length;
+      document.getElementById("statWawancara").textContent = allApplicants.filter(a => a.status === "Proses Wawancara").length;
+      document.getElementById("statVerifikasi").textContent = allApplicants.filter(a => a.status === "Menunggu Verifikasi").length;
       document.getElementById("statPerbaikan").textContent = allApplicants.filter(a => a.status === "Perlu perbaikan data").length;
       document.getElementById("statCadangan").textContent = allApplicants.filter(a => a.status === "Cadangan").length;
       document.getElementById("statDitolak").textContent = allApplicants.filter(a => a.status === "Ditolak").length;
