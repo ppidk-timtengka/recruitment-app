@@ -1080,11 +1080,15 @@
     // --- CEK STATUS & UNGGAH SUSULAN VIA FETCH ---
     function getStatusBadge(status) {
       switch (status) {
-        case 'Diterima': return 'bg-burgundy-600 text-white';
-        case 'Ditolak': return 'bg-neutral-200 text-neutral-700';
-        case 'Wawancara': return 'bg-black text-white';
-        case 'Lolos Berkas': return 'bg-burgundy-100 text-burgundy-800';
-        default: return 'bg-neutral-100 text-neutral-800 border border-neutral-300';
+        case "Diproses divisi pertama": return "bg-emerald-100 text-emerald-800 border border-emerald-300";
+        case "Diproses divisi kedua": return "bg-blue-100 text-blue-800 border border-blue-300";
+        case "Diproses divisi ketiga": return "bg-indigo-100 text-indigo-800 border border-indigo-300";
+        case "Perlu perbaikan data": return "bg-amber-100 text-amber-800 border border-amber-300";
+        case "Proses Wawancara": return "bg-purple-100 text-purple-800 border border-purple-300";
+        case "Cadangan": return "bg-fuchsia-100 text-fuchsia-800 border border-fuchsia-300";
+        case "Diterima!": return "bg-[#44FF00] text-neutral-950 border border-[#36cc00]";
+        case "Ditolak": return "bg-red-100 text-red-800 border border-red-300";
+        default: return "bg-neutral-100 text-neutral-800 border border-neutral-300";
       }
     }
 
