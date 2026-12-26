@@ -240,26 +240,26 @@
   <!-- ==========================================
        MODAL POP-UP VERIFIKASI DATA PENDAFTAR
        ========================================== -->
-  <div id="verifyModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+  <div id="verifyModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
     <div class="bg-white w-full max-w-4xl rounded-2xl shadow-2xl border border-neutral-200 overflow-hidden my-auto max-h-[92vh] flex flex-col">
       <!-- Header Modal -->
-      <div class="bg-black text-white px-5 py-4 border-b-4 border-burgundy-600 flex justify-between items-center shrink-0">
-        <div>
-          <span id="modalRegId" class="text-xs font-mono text-burgundy-200">TIMTENGKA-000000</span>
-          <h3 id="modalNama" class="text-lg font-extrabold leading-tight">Nama Pendaftar</h3>
+      <div class="bg-black text-white px-5 py-4 border-b-4 border-burgundy-600 flex justify-between items-center gap-3 shrink-0">
+        <div class="min-w-0">
+          <span id="modalRegId" class="text-xs font-mono text-burgundy-200 block">TIMTENGKA-000000</span>
+          <h3 id="modalNama" class="text-lg font-extrabold leading-tight truncate">Nama Pendaftar</h3>
         </div>
-        <button onclick="closeVerifyModal()" class="w-8 h-8 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-white font-bold text-sm">✕</button>
+        <button type="button" onclick="closeVerifyModal()" class="w-8 h-8 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-white font-bold text-sm shrink-0">✕</button>
       </div>
 
       <!-- Body Modal (Scrollable) -->
-      <div class="p-5 sm:p-6 overflow-y-auto space-y-6 text-sm flex-grow">
+      <div class="p-5 sm:p-6 overflow-y-auto min-h-0 space-y-5 text-sm flex-1">
         <!-- Info Biodata -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-neutral-50 p-4 rounded-xl border border-neutral-200">
           <div class="space-y-1.5 text-xs sm:text-sm">
             <p><span class="text-neutral-500">Jalur / Waktu:</span> <strong id="modalJalurWaktu">-</strong></p>
             <p><span class="text-neutral-500">Jenis Kelamin:</span> <strong id="modalGender">-</strong></p>
-            <p><span class="text-neutral-500">Email:</span> <strong id="modalEmail">-</strong></p>
-            <p><span class="text-neutral-500">WhatsApp:</span> <a id="modalWa" href="#" target="_blank" class="text-burgundy-700 font-bold hover:underline">-</a></p>
+            <p><span class="text-neutral-500">Email:</span> <strong id="modalEmail" class="break-all">-</strong></p>
+            <p><span class="text-neutral-500">WhatsApp:</span> <a id="modalWa" href="#" target="_blank" rel="noopener noreferrer" class="text-burgundy-700 font-bold hover:underline">-</a></p>
           </div>
           <div class="space-y-1.5 text-xs sm:text-sm">
             <p><span class="text-neutral-500">Asal PPI Negara:</span> <strong id="modalPpi">-</strong></p>
@@ -288,11 +288,11 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="p-3.5 rounded-xl border border-neutral-200 bg-white">
             <p class="text-xs font-extrabold uppercase text-burgundy-700 mb-1.5">Motivasi Mendaftar</p>
-            <p id="modalMotivasi" class="text-xs sm:text-sm text-neutral-700 whitespace-pre-line leading-relaxed">-</p>
+            <p id="modalMotivasi" class="text-xs sm:text-sm text-neutral-700 whitespace-pre-line leading-relaxed break-words">-</p>
           </div>
           <div class="p-3.5 rounded-xl border border-neutral-200 bg-white">
             <p class="text-xs font-extrabold uppercase text-burgundy-700 mb-1.5">Pengalaman Organisasi</p>
-            <p id="modalPengalaman" class="text-xs sm:text-sm text-neutral-700 whitespace-pre-line leading-relaxed">-</p>
+            <p id="modalPengalaman" class="text-xs sm:text-sm text-neutral-700 whitespace-pre-line leading-relaxed break-words">-</p>
           </div>
         </div>
 
@@ -318,6 +318,7 @@
                 <option value="">-- Pilih Biro / Bidang Penerima --</option>
                 <option value="Biro Monitoring dan Evaluasi">Biro Monitoring dan Evaluasi</option>
                 <option value="Biro Data dan Informasi">Biro Data dan Informasi</option>
+                <option value="Sekretaris Bidang / Biro">Sekretaris Bidang / Biro</option>
                 <option value="Bidang Pendidikan, Kajian, Literasi">Bidang Pendidikan, Kajian, Literasi</option>
                 <option value="Bidang Pendidikan dan Dakwah">Bidang Pendidikan dan Dakwah</option>
                 <option value="Bidang Kajian">Bidang Kajian</option>
@@ -338,37 +339,7 @@
               </p>
             </div>
           </div>
-          </div>
-<!-- Dropdown Pilih Biro/Bidang Penerima (Hanya Muncul Saat Status = Diterima!) -->
-<div id="unitDiterimaWrapper" class="hidden mt-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-300">
-  <label for="modalUnitDiterima" class="block text-xs font-extrabold uppercase tracking-wider text-emerald-900 mb-1.5">
-    Wajib Pilih Biro / Bidang yang Menerima <span class="text-red-600">*</span>
-  </label>
-  <select id="modalUnitDiterima"
-    class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-400 bg-white focus:ring-2 focus:ring-emerald-600 outline-none text-xs sm:text-sm font-semibold text-neutral-900">
-    <option value="">-- Pilih Biro / Bidang Penerima --</option>
-    <option value="Biro Monitoring dan Evaluasi">Biro Monitoring dan Evaluasi</option>
-    <option value="Biro Data dan Informasi">Biro Data dan Informasi</option>
-    <option value="Sekretaris Bidang / Biro">Sekretaris Bidang / Biro</option>
-    <option value="Bidang Pendidikan, Kajian, Literasi">Bidang Pendidikan, Kajian, Literasi</option>
-    <option value="Bidang Pendidikan dan Dakwah">Bidang Pendidikan dan Dakwah</option>
-    <option value="Bidang Kajian">Bidang Kajian</option>
-    <option value="Bidang Literasi">Bidang Literasi</option>
-    <option value="Bidang Advokasi Kebangsaan">Bidang Advokasi Kebangsaan</option>
-    <option value="Bidang Gerakan Sosial Kemanusiaan">Bidang Gerakan Sosial Kemanusiaan</option>
-    <option value="Bidang Diplomasi dan Kelembagaan">Bidang Diplomasi dan Kelembagaan</option>
-    <option value="Bidang Bisnis dan Kemitraan Strategis">Bidang Bisnis dan Kemitraan Strategis</option>
-    <option value="Bidang Media Kreatif">Bidang Media Kreatif</option>
-    <option value="Bidang Jurnalistik">Bidang Jurnalistik</option>
-    <option value="Bidang Manajemen Media dan Konten">Bidang Manajemen Media dan Konten</option>
-    <option value="Bidang Kaderisasi">Bidang Kaderisasi</option>
-    <option value="Bidang Pengembangan Kompetensi dan Karir">Bidang Pengembangan Kompetensi dan Karir</option>
-    <option value="Bidang Event dan Komunitas">Bidang Event dan Komunitas</option>
-  </select>
-  <p class="text-[11px] text-emerald-800 mt-1.5">
-    Data akan disimpan ke kolom <strong>AI</strong> di Google Sheets dengan format: <code>Diterima! [Nama Biro/Bidang]</code>
-  </p>
-</div>
+
           <div>
             <label for="modalCatatan" class="block text-xs font-extrabold uppercase tracking-wider text-black mb-1.5">
               Catatan dari PPIDK Timtengka
@@ -383,24 +354,24 @@
               <strong>Kirim email notifikasi ke pendaftar</strong> (mengirimkan status terbaru dan catatan di atas ke email pendaftar).
             </span>
           </label>
-        </div>
 
-        <div class="pt-2 border-t border-neutral-200">
+          <div class="pt-2 border-t border-neutral-200">
             <label for="modalCatatanInternal" class="block text-xs font-extrabold uppercase tracking-wider text-amber-900 mb-1.5">
               Catatan Internal PPIDK Timtengka (Tidak Tampil ke Pelamar)
             </label>
             <textarea id="modalCatatanInternal" rows="2" placeholder="Catatan rahasia panitia, pertimbangan pengalihan biro, atau evaluasi wawancara..."
               class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-amber-50/60 focus:ring-2 focus:ring-burgundy-600 outline-none text-sm"></textarea>
           </div>
+        </div>
       </div>
 
       <!-- Footer Modal -->
       <div class="bg-neutral-100 px-5 py-3.5 border-t border-neutral-200 flex flex-col sm:flex-row justify-end gap-2.5 shrink-0">
-        <button onclick="closeVerifyModal()"
+        <button type="button" onclick="closeVerifyModal()"
           class="px-5 py-2.5 rounded-xl border border-neutral-300 bg-white hover:bg-neutral-50 text-neutral-700 font-bold text-xs sm:text-sm">
           Tutup
         </button>
-        <button onclick="saveVerification()" id="btnSaveVerify"
+        <button type="button" onclick="saveVerification()" id="btnSaveVerify"
           class="px-6 py-2.5 rounded-xl bg-burgundy-600 hover:bg-burgundy-700 text-white font-bold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2">
           <span>Simpan Perubahan Status</span>
         </button>
