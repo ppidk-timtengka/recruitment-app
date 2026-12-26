@@ -371,33 +371,43 @@
     }
 
     function updateStats() {
-      const total = allData.length;
-      const proses = allData.filter(d => {
+  const total = allData.length || (serverStats?.total ?? 0);
+
+  const proses = allData.length
+    ? allData.filter(d => {
         const s = (d.status || "").toLowerCase();
         return s.startsWith("proses") || s.includes("wawancara");
-      }).length;
-      const cadangan = allData.filter(d => (d.status || "") === "Cadangan").length;
-const diterimaList = allData.filter(d => (d.detailDiterima || "").toLowerCase().startsWith("diterima!"));
-const totalDiterima = serverStats?.totalDiterima ?? diterimaList.length;
-document.getElementById("statTotalDiterima").textContent = `Total Diterima: ${totalDiterima}`;
+      }).length
+    : (serverStats?.prosesWawancara ?? 0);
 
-const counts = {};
-BIRO_BIDANG_LIST.forEach(b => {
-  if (serverStats?.diterimaPerUnit?.[b] !== undefined) {
-    counts[b] = serverStats.diterimaPerUnit[b];
-  } else {
-    counts[b] = diterimaList.filter(d => (d.detailDiterima || "").includes(`[${b}]`)).length;
-  }
-});
+  const cadangan = allData.length
+    ? allData.filter(d => (d.status || "") === "Cadangan").length
+    : (serverStats?.cadangan ?? 0);
 
-      document.getElementById("biroStatsGrid").innerHTML = Object.entries(counts).map(([biro, jumlah]) => `
-        <div class="bg-white rounded-xl p-3.5 border border-neutral-200 shadow-sm flex flex-col justify-between">
-          <p class="text-[11px] font-semibold text-neutral-600 leading-snug">${escapeHtml(biro)}</p>
-          <p class="text-2xl font-extrabold text-emerald-700 mt-1">${jumlah}</p>
-        </div>
-      `).join("");
+  document.getElementById("statTotal").textContent = total;
+  document.getElementById("statProses").textContent = proses;
+  document.getElementById("statCadangan").textContent = cadangan;
+
+  const diterimaList = allData.filter(d => (d.detailDiterima || "").toLowerCase().startsWith("diterima!"));
+  const totalDiterima = serverStats?.totalDiterima ?? diterimaList.length;
+  document.getElementById("statTotalDiterima").textContent = `Total Diterima: ${totalDiterima}`;
+
+  const counts = {};
+  BIRO_BIDANG_LIST.forEach(b => {
+    if (serverStats?.diterimaPerUnit?.[b] !== undefined) {
+      counts[b] = serverStats.diterimaPerUnit[b];
+    } else {
+      counts[b] = diterimaList.filter(d => (d.detailDiterima || "").includes(`[${b}]`)).length;
     }
+  });
 
+  document.getElementById("biroStatsGrid").innerHTML = Object.entries(counts).map(([biro, jumlah]) => `
+    <div class="bg-white rounded-xl p-3.5 border border-neutral-200 shadow-sm flex flex-col justify-between">
+      <p class="text-[11px] font-semibold text-neutral-600 leading-snug">${escapeHtml(biro)}</p>
+      <p class="text-2xl font-extrabold text-emerald-700 mt-1">${jumlah}</p>
+    </div>
+  `).join("");
+}
     function applyFilters() {
       const q = document.getElementById("filterSearch").value.trim().toLowerCase();
       const jalur = document.getElementById("filterJalur").value;
