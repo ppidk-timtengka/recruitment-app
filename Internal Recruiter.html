@@ -377,17 +377,18 @@
         return s.startsWith("proses") || s.includes("wawancara");
       }).length;
       const cadangan = allData.filter(d => (d.status || "") === "Cadangan").length;
-      const diterimaList = allData.filter(d => (d.status || "").toLowerCase().startsWith("diterima"));
+const diterimaList = allData.filter(d => (d.detailDiterima || "").toLowerCase().startsWith("diterima!"));
+const totalDiterima = serverStats?.totalDiterima ?? diterimaList.length;
+document.getElementById("statTotalDiterima").textContent = `Total Diterima: ${totalDiterima}`;
 
-      document.getElementById("statTotal").textContent = serverStats?.total ?? total;
-      document.getElementById("statProses").textContent = serverStats?.prosesWawancara ?? proses;
-      document.getElementById("statCadangan").textContent = serverStats?.cadangan ?? cadangan;
-
-      const totalDiterima = serverStats?.totalDiterima ?? diterimaList.length;
-      document.getElementById("statTotalDiterima").textContent = `Total Diterima: ${totalDiterima}`;
-
-      const counts = {};
-      BIRO_BIDANG_LIST.forEach(b => { counts[b] = serverStats?.diterimaPerUnit?.[b] ?? 0; });
+const counts = {};
+BIRO_BIDANG_LIST.forEach(b => {
+  if (serverStats?.diterimaPerUnit?.[b] !== undefined) {
+    counts[b] = serverStats.diterimaPerUnit[b];
+  } else {
+    counts[b] = diterimaList.filter(d => (d.detailDiterima || "").includes(`[${b}]`)).length;
+  }
+});
 
       document.getElementById("biroStatsGrid").innerHTML = Object.entries(counts).map(([biro, jumlah]) => `
         <div class="bg-white rounded-xl p-3.5 border border-neutral-200 shadow-sm flex flex-col justify-between">
