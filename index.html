@@ -1093,75 +1093,90 @@
     }
 
     async function prosesCekStatus() {
-      const keyword = document.getElementById('inputCekStatus').value;
-      const box = document.getElementById('hasilStatus');
-      const btn = document.getElementById('btnCek');
+  const keyword = document.getElementById('inputCekStatus').value;
+  const box = document.getElementById('hasilStatus');
+  const btn = document.getElementById('btnCek');
 
-      btn.disabled = true;
-      btn.textContent = "Mencari...";
+  btn.disabled = true;
+  btn.textContent = "Mencari...";
 
-      try {
-        const res = await callGasApi({
-          action: "cekStatus",
-          keyword: keyword
-        });
+  try {
+    const res = await callGasApi({
+      action: "cekStatus",
+      keyword: keyword
+    });
 
-        box.classList.remove('hidden');
+    box.classList.remove('hidden');
 
-        if (!res.success) {
-          box.innerHTML = `<div class="p-4 rounded-xl bg-burgundy-50 text-burgundy-700 text-sm border border-burgundy-200">${escapeHtml(res.message)}</div>`;
-          return;
-        }
-
-        const d = res.data;
-        const badgeColor = getStatusBadge(d.status);
-        const hasRekom = d.suratRekomendasi && d.suratRekomendasi.startsWith('http');
-
-        box.innerHTML = `
-          <div class="p-5 rounded-xl bg-neutral-50 border border-neutral-200 space-y-4">
-            <div class="flex flex-wrap justify-between items-start gap-2">
-              <div>
-                <span class="text-xs font-mono text-neutral-500">${escapeHtml(d.regId)}</span>
-                <h3 class="text-lg font-bold text-black">${escapeHtml(d.nama)} (${escapeHtml(d.jenisKelamin)})</h3>
-                <p class="text-xs text-neutral-600">${escapeHtml(d.ppiNegara)} • ${escapeHtml(d.universitas)} (${escapeHtml(d.jenjang)} - ${escapeHtml(d.jurusan)})</p>
-              </div>
-              <span class="px-3 py-1 rounded-full text-xs font-bold ${badgeColor}">${escapeHtml(d.status)}</span>
-            </div>
-
-            <div class="text-sm text-neutral-700 border-t border-neutral-200 pt-3 space-y-1">
-              <p><strong>Pilihan 1:</strong> ${escapeHtml(d.divisi1)}</p>
-              <p><strong>Pilihan 2:</strong> ${escapeHtml(d.divisi2)}</p>
-              <p><strong>Pilihan 3:</strong> ${escapeHtml(d.divisi3)}</p>
-              <p><strong>Surat Rekomendasi PPI:</strong> ${hasRekom ? `<a href="${escapeHtml(d.suratRekomendasi)}" target="_blank" class="text-burgundy-600 font-bold underline">Sudah Terlampir (Lihat Berkas)</a>` : `<span class="text-burgundy-700 font-semibold">Belum diunggah (Dapat menyusul saat wawancara)</span>`}</p>
-            </div>
-
-            <div class="bg-white p-3.5 rounded-lg border border-neutral-200 text-sm">
-              <p class="text-xs font-bold text-neutral-500 uppercase mb-1">Catatan Panitia:</p>
-              <p class="text-neutral-800">${escapeHtml(d.catatan || "-")}</p>
-            </div>
-
-            <div class="bg-burgundy-50 p-4 rounded-xl border border-burgundy-200 space-y-2.5">
-              <p class="text-xs font-bold text-burgundy-800 uppercase">Unggah Susulan / Perbarui Surat Rekomendasi PPI Negara</p>
-              <p class="text-xs text-neutral-700">Gunakan form ini jika Anda belum mengunggah atau ingin memperbarui Surat Rekomendasi PPI Negara.</p>
-              <div class="flex flex-col sm:flex-row gap-2">
-                <input type="file" id="fileSusulanInput" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/*"
-                  class="flex-grow text-xs text-neutral-600 bg-white border border-burgundy-200 rounded-lg p-1.5">
-                <button onclick="kirimBerkasSusulan('${escapeHtml(d.regId)}')" id="btnUploadSusulan"
-                  class="px-4 py-2 bg-burgundy-600 hover:bg-burgundy-700 text-white rounded-lg text-xs font-bold shrink-0">
-                  Unggah Berkas
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
-      } catch (err) {
-        box.classList.remove('hidden');
-        box.innerHTML = `<div class="p-4 rounded-xl bg-red-50 text-red-700 text-sm border border-red-200">Gagal terhubung ke server: ${escapeHtml(err.message)}</div>`;
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Cari";
-      }
+    if (!res.success) {
+      box.innerHTML = `<div class="p-4 rounded-xl bg-burgundy-50 text-burgundy-700 text-sm border border-burgundy-200">${escapeHtml(res.message)}</div>`;
+      return;
     }
+
+    const d = res.data;
+    const badgeColor = getStatusBadge(d.status);
+    const hasRekom = d.suratRekomendasi && d.suratRekomendasi.startsWith('http');
+
+    const statusClean = String(d.status || "").trim();
+    const isDiterima = statusClean === "Diterima!" || statusClean === "Diterima";
+    const unitDiterimaText = String(d.unitDiterima || "").trim();
+
+    const acceptedBannerHtml = isDiterima ? `
+      <div class="p-4 rounded-xl bg-[#44FF00]/20 border-2 border-[#36cc00] text-neutral-950 space-y-1">
+        <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-900">Selamat! Penempatan Diterima</p>
+        <p class="text-sm sm:text-base font-bold">
+          Biro / Bidang Penerima: <span class="underline">${escapeHtml(unitDiterimaText || "Menunggu penetapan panitia")}</span>
+        </p>
+      </div>
+    ` : "";
+
+    box.innerHTML = `
+      <div class="p-5 rounded-xl bg-neutral-50 border border-neutral-200 space-y-4">
+        <div class="flex flex-wrap justify-between items-start gap-2">
+          <div>
+            <span class="text-xs font-mono text-neutral-500">${escapeHtml(d.regId)}</span>
+            <h3 class="text-lg font-bold text-black">${escapeHtml(d.nama)} (${escapeHtml(d.jenisKelamin)})</h3>
+            <p class="text-xs text-neutral-600">${escapeHtml(d.ppiNegara)} • ${escapeHtml(d.universitas)} (${escapeHtml(d.jenjang)} - ${escapeHtml(d.jurusan)})</p>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-bold ${badgeColor}">${escapeHtml(d.status)}</span>
+        </div>
+
+        ${acceptedBannerHtml}
+
+        <div class="text-sm text-neutral-700 border-t border-neutral-200 pt-3 space-y-1">
+          <p><strong>Pilihan 1:</strong> ${escapeHtml(d.divisi1)}</p>
+          <p><strong>Pilihan 2:</strong> ${escapeHtml(d.divisi2)}</p>
+          <p><strong>Pilihan 3:</strong> ${escapeHtml(d.divisi3)}</p>
+          <p><strong>Surat Rekomendasi PPI:</strong> ${hasRekom ? `<a href="${escapeHtml(d.suratRekomendasi)}" target="_blank" class="text-burgundy-600 font-bold underline">Sudah Terlampir (Lihat Berkas)</a>` : `<span class="text-burgundy-700 font-semibold">Belum diunggah (Dapat menyusul saat wawancara)</span>`}</p>
+        </div>
+
+        <div class="bg-white p-3.5 rounded-lg border border-neutral-200 text-sm">
+          <p class="text-xs font-bold text-neutral-500 uppercase mb-1">Catatan Panitia:</p>
+          <p class="text-neutral-800">${escapeHtml(d.catatan || "-")}</p>
+        </div>
+
+        <div class="bg-burgundy-50 p-4 rounded-xl border border-burgundy-200 space-y-2.5">
+          <p class="text-xs font-bold text-burgundy-800 uppercase">Unggah Susulan / Perbarui Surat Rekomendasi PPI Negara</p>
+          <p class="text-xs text-neutral-700">Gunakan form ini jika Anda belum mengunggah atau ingin memperbarui Surat Rekomendasi PPI Negara.</p>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="file" id="fileSusulanInput" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/*"
+              class="flex-grow text-xs text-neutral-600 bg-white border border-burgundy-200 rounded-lg p-1.5">
+            <button onclick="kirimBerkasSusulan('${escapeHtml(d.regId)}')" id="btnUploadSusulan"
+              class="px-4 py-2 bg-burgundy-600 hover:bg-burgundy-700 text-white rounded-lg text-xs font-bold shrink-0">
+              Unggah Berkas
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  } catch (err) {
+    box.classList.remove('hidden');
+    box.innerHTML = `<div class="p-4 rounded-xl bg-red-50 text-red-700 text-sm border border-red-200">Gagal terhubung ke server: ${escapeHtml(err.message)}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Cari";
+  }
+}
 
     async function kirimBerkasSusulan(regId) {
       const input = document.getElementById('fileSusulanInput');
