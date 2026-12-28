@@ -165,6 +165,7 @@
     <option value="">Verif</option>
     <option value="Sudah">Sudah</option>
     <option value="Belum">Belum</option>
+    <option value="Perlu Perbaikan">Perlu Perbaikan</option>
   </select>
 </div>
         </div>
@@ -430,7 +431,8 @@
         if (status && d.status !== status) return false;
         const surkomVal = (d.statusSurkom || "Belum").trim().toLowerCase();
         if (surkom && surkomVal !== surkom.toLowerCase()) return false;
-        if (verif && (d.statusVerifikasiMahasiswa || "Belum") !== verif) return false;
+        const verifVal = (d.statusVerifikasiMahasiswa || "Belum").trim().toLowerCase();
+        if (verif && verifVal !== verif.toLowerCase()) return false;
         return true;
       });
 
@@ -477,6 +479,11 @@ const surkomClass = surkomVal === "Sudah"
     ? "bg-amber-50 border-amber-300 text-amber-800"
     : "bg-neutral-50 border-neutral-300 text-neutral-600";
         const verifVal = d.statusVerifikasiMahasiswa || "Belum";
+const verifClass = verifVal === "Sudah"
+  ? "bg-emerald-50 border-emerald-300 text-emerald-700"
+  : verifVal === "Perlu Perbaikan"
+    ? "bg-amber-50 border-amber-300 text-amber-800"
+    : "bg-neutral-50 border-neutral-300 text-neutral-600";
         const divRingkas = [d.divisi1, d.divisi2].filter(Boolean).join(" / ") || "-";
         return `
           <tr class="hover:bg-neutral-50 transition">
@@ -505,6 +512,7 @@ const surkomClass = surkomVal === "Sudah"
                 class="px-2 py-1 rounded-lg border text-[11px] font-bold outline-none ${verifVal === "Sudah" ? "bg-emerald-50 border-emerald-300 text-emerald-700" : "bg-neutral-50 border-neutral-300 text-neutral-600"}">
                 <option value="Belum" ${verifVal === "Belum" ? "selected" : ""}>Belum</option>
                 <option value="Sudah" ${verifVal === "Sudah" ? "selected" : ""}>Sudah</option>
+                <option value="Perlu Perbaikan" ${verifVal === "Perlu Perbaikan" ? "selected" : ""}>Perlu Perbaikan</option>
               </select>
             </td>
             <td class="px-4 py-3">
