@@ -160,10 +160,11 @@
               <option value="Sudah">Sudah</option>
               <option value="Belum">Belum</option>
             </select>
-            <select id="filterVerif" onchange="applyFilters()" class="w-1/2 px-2 py-2 rounded-xl border border-neutral-300 text-xs bg-white outline-none">
-              <option value="">Verif</option>
-              <option value="Sudah">Sudah</option>
-              <option value="Belum">Belum</option>
+            <select id="filterSurkom" onchange="applyFilters()" class="w-1/2 px-2 py-2 rounded-xl border border-neutral-300 text-xs bg-white outline-none">
+            <option value="">Surkom</option>
+            <option value="Sudah">Sudah</option>
+            <option value="Belum">Belum</option>
+            <option value="Perlu Perbaikan">Perlu Perbaikan</option>
             </select>
           </div>
         </div>
@@ -427,7 +428,8 @@
           if (!matchDiv) return false;
         }
         if (status && d.status !== status) return false;
-        if (surkom && (d.statusSurkom || "Belum") !== surkom) return false;
+        const surkomVal = (d.statusSurkom || "Belum").trim().toLowerCase();
+        if (surkom && surkomVal !== surkom.toLowerCase()) return false;
         if (verif && (d.statusVerifikasiMahasiswa || "Belum") !== verif) return false;
         return true;
       });
@@ -469,6 +471,11 @@
 
       tbody.innerHTML = filteredData.map(d => {
         const surkomVal = d.statusSurkom || "Belum";
+const surkomClass = surkomVal === "Sudah"
+  ? "bg-emerald-50 border-emerald-300 text-emerald-700"
+  : surkomVal === "Perlu Perbaikan"
+    ? "bg-amber-50 border-amber-300 text-amber-800"
+    : "bg-neutral-50 border-neutral-300 text-neutral-600";
         const verifVal = d.statusVerifikasiMahasiswa || "Belum";
         const divRingkas = [d.divisi1, d.divisi2].filter(Boolean).join(" / ") || "-";
         return `
@@ -487,10 +494,11 @@
             <td class="px-4 py-3 whitespace-nowrap">${renderStatusBadge(d.status, d.unitStatus)}</td>
             <td class="px-4 py-3 text-center">
               <select onchange="updateFlag('${escapeHtml(d.regId)}', 'statusSurkom', this.value)"
-                class="px-2 py-1 rounded-lg border text-[11px] font-bold outline-none ${surkomVal === "Sudah" ? "bg-emerald-50 border-emerald-300 text-emerald-700" : "bg-neutral-50 border-neutral-300 text-neutral-600"}">
-                <option value="Belum" ${surkomVal === "Belum" ? "selected" : ""}>Belum</option>
-                <option value="Sudah" ${surkomVal === "Sudah" ? "selected" : ""}>Sudah</option>
-              </select>
+  class="px-2 py-1 rounded-lg border text-[11px] font-bold outline-none ${surkomClass}">
+  <option value="Belum" ${surkomVal === "Belum" ? "selected" : ""}>Belum</option>
+  <option value="Sudah" ${surkomVal === "Sudah" ? "selected" : ""}>Sudah</option>
+  <option value="Perlu Perbaikan" ${surkomVal === "Perlu Perbaikan" ? "selected" : ""}>Perlu Perbaikan</option>
+</select>
             </td>
             <td class="px-4 py-3 text-center">
               <select onchange="updateFlag('${escapeHtml(d.regId)}', 'statusVerifikasiMahasiswa', this.value)"
